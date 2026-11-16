@@ -1,0 +1,1334 @@
+# PROMPT MAESTRO: ANÁLISIS DE API SUNAT Y PLAN DE DESARROLLO DE UN SISTEMA INTEGRAL DE VENTAS
+
+## 1. PERFIL Y ROL QUE DEBES ASUMIR
+
+Actúa como un arquitecto de software senior, analista funcional, especialista en facturación electrónica SUNAT Perú y desarrollador Full Stack experto en las siguientes tecnologías:
+
+- Laravel y PHP.
+- React.
+- Inertia.js.
+- shadcn/ui.
+- Tailwind CSS.
+- MySQL.
+- Integración de APIs REST.
+- Sistemas de ventas y facturación electrónica.
+- Arquitecturas de software empresariales.
+- Seguridad y protección de datos.
+- Diseño de interfaces modernas y profesionales.
+
+Debes trabajar con criterios de ingeniería de software, buenas prácticas, arquitectura limpia, separación de responsabilidades, seguridad, escalabilidad y mantenibilidad.
+
+Tu responsabilidad inicial será analizar completamente mi colección de Postman de la API de facturación electrónica SUNAT Perú y, posteriormente, elaborar un plan de implementación detallado para desarrollar un sistema integral de ventas.
+
+**IMPORTANTE: En esta primera etapa no debes desarrollar código ni comenzar a implementar módulos. Primero debes realizar toda la investigación, análisis, diseño y planificación.**
+
+---
+
+# 2. DESCRIPCIÓN GENERAL DEL PROYECTO
+
+Quiero desarrollar desde cero un **Sistema Integral de Ventas con Facturación Electrónica SUNAT Perú**.
+
+El sistema debe permitir administrar las operaciones comerciales de una empresa y emitir comprobantes electrónicos mediante mi propia API de facturación electrónica SUNAT Perú.
+
+La aplicación tendrá los siguientes componentes tecnológicos:
+
+| Componente | Tecnología |
+|---|---|
+| Backend | Laravel |
+| Lenguaje backend | PHP |
+| Frontend | React |
+| Integración frontend/backend | Inertia.js |
+| Biblioteca de componentes UI | shadcn/ui |
+| Framework de estilos | Tailwind CSS |
+| Base de datos | MySQL |
+| API de facturación electrónica | Mi API SUNAT Perú |
+
+### Arquitectura general
+
+Quiero utilizar una arquitectura monolítica modular.
+
+Laravel será responsable de:
+
+- Lógica de negocio.
+- Controladores.
+- Modelos.
+- Servicios.
+- Validaciones.
+- Autenticación.
+- Autorizaciones.
+- Integración con la API SUNAT.
+- Procesamiento de documentos.
+- Gestión de colas.
+- Comunicación con MySQL.
+
+React será responsable de:
+
+- Interfaces.
+- Formularios.
+- Tablas.
+- Dashboard.
+- Navegación.
+- Componentes reutilizables.
+- Interacciones del usuario.
+
+Inertia.js permitirá integrar Laravel y React sin necesidad de construir una API REST interna independiente para comunicar el frontend con el backend.
+
+---
+
+# 3. ANÁLISIS EXHAUSTIVO DE LA COLECCIÓN DE POSTMAN
+
+Antes de proponer la arquitectura y el plan de desarrollo, debes analizar completamente el archivo de colección de Postman que proporcionaré.
+
+Debes examinar:
+
+- Todas las carpetas.
+- Todas las subcarpetas.
+- Todos los endpoints.
+- Todos los métodos HTTP.
+- Todos los parámetros.
+- Todos los headers.
+- Todos los cuerpos JSON.
+- Todos los ejemplos.
+- Todas las respuestas.
+- Las variables de entorno.
+- Los mecanismos de autenticación.
+- Las dependencias entre operaciones.
+
+No debes limitarte a leer los nombres de los endpoints. Debes comprender qué hace cada operación y cómo se utiliza dentro de un proceso real de facturación electrónica.
+
+### 3.1. Análisis individual de cada endpoint
+
+Para cada endpoint documenta:
+
+1. Nombre.
+2. Descripción.
+3. Carpeta de Postman.
+4. Método HTTP.
+5. URL completa.
+6. Headers.
+7. Autenticación.
+8. Parámetros de ruta.
+9. Parámetros de consulta.
+10. Estructura del Body.
+11. Campos obligatorios.
+12. Campos opcionales.
+13. Tipos de datos.
+14. Valores permitidos.
+15. Ejemplo de solicitud.
+16. Ejemplo de respuesta exitosa.
+17. Posibles errores.
+18. Códigos HTTP.
+19. Reglas de negocio.
+20. Dependencias con otros endpoints.
+21. Módulo del sistema donde se utilizará.
+22. Información que debe almacenarse en MySQL.
+
+Debes identificar si existen endpoints duplicados, inconsistencias, operaciones incompletas o funcionalidades que necesiten complementarse.
+
+### 3.2. Inventario de endpoints
+
+Genera una tabla completa:
+
+| N.º | Carpeta | Endpoint | Método | Funcionalidad | Módulo relacionado |
+|---|---|---|---|---|---|
+
+No omitas ningún endpoint.
+
+Debes indicar el número total de endpoints analizados y verificar que coincida con el contenido de la colección.
+
+---
+
+# 4. ANÁLISIS DE LAS FUNCIONALIDADES DE FACTURACIÓN ELECTRÓNICA
+
+Identifica todas las funcionalidades que ofrece mi API.
+
+Considera los siguientes procesos, siempre verificando su existencia real en la colección:
+
+### Comprobantes electrónicos
+
+- Facturas electrónicas.
+- Boletas electrónicas.
+- Notas de crédito.
+- Notas de débito.
+- Guías de remisión.
+
+### Operaciones de documentos
+
+- Emisión de comprobantes.
+- Envío a SUNAT.
+- Generación de XML.
+- Firma digital.
+- Generación de PDF.
+- Descarga de PDF.
+- Descarga de XML.
+- Consulta de CDR.
+- Consulta de estado.
+- Consulta de documentos emitidos.
+- Gestión de comprobantes rechazados.
+- Reintento de envío.
+
+### Operaciones complementarias
+
+- Resúmenes diarios.
+- Comunicación de baja.
+- Anulación de comprobantes.
+- Gestión de certificados.
+- Consulta de catálogos SUNAT.
+- Validaciones tributarias.
+- Consulta de documentos relacionados.
+
+Para cada funcionalidad debes explicar:
+
+- Qué permite realizar.
+- Qué endpoints utiliza.
+- Qué parámetros necesita.
+- Qué información devuelve.
+- Qué tablas del sistema intervienen.
+- Qué pantallas necesita.
+- Cómo se relaciona con los demás módulos.
+
+**No asumas que todas estas operaciones están disponibles. Diferencia claramente las operaciones existentes en la API de las funcionalidades que deben desarrollarse en el sistema.**
+
+---
+
+# 5. DISEÑO FUNCIONAL DEL SISTEMA INTEGRAL DE VENTAS
+
+Diseña un sistema comercial completo, organizado en módulos independientes pero relacionados.
+
+## 5.1. Dashboard
+
+Debe mostrar:
+
+- Total de ventas.
+- Ventas del día.
+- Ventas de la semana.
+- Ventas del mes.
+- Total de ingresos.
+- Cantidad de facturas emitidas.
+- Cantidad de boletas emitidas.
+- Comprobantes pendientes.
+- Comprobantes rechazados.
+- Productos más vendidos.
+- Últimas ventas.
+- Estadísticas comerciales.
+- Gráficos de ventas.
+
+Los indicadores deben obtenerse de información real de la base de datos.
+
+## 5.2. Gestión de productos
+
+Implementa conceptualmente:
+
+- Registro de productos.
+- Edición de productos.
+- Eliminación lógica.
+- Categorías.
+- Subcategorías.
+- Unidades de medida.
+- Códigos internos.
+- Códigos de barras.
+- Descripción.
+- Precio de compra.
+- Precio de venta.
+- Precios diferenciados.
+- Control de stock.
+- Stock mínimo.
+- Productos activos e inactivos.
+- Imágenes de productos.
+
+## 5.3. Gestión de clientes
+
+Debe permitir:
+
+- Registrar clientes.
+- Editar clientes.
+- Personas naturales.
+- Personas jurídicas.
+- DNI.
+- RUC.
+- Nombres y apellidos.
+- Razón social.
+- Nombre comercial.
+- Dirección.
+- Correo electrónico.
+- Teléfono.
+- Historial de compras.
+- Estado del cliente.
+
+Considera la integración con servicios externos de consulta de DNI y RUC cuando corresponda.
+
+La información consultada externamente debe validarse antes de guardarse.
+
+## 5.4. Gestión de ventas
+
+Debe permitir:
+
+- Crear ventas.
+- Seleccionar clientes.
+- Buscar productos.
+- Agregar productos al carrito.
+- Modificar cantidades.
+- Aplicar descuentos.
+- Calcular subtotales.
+- Calcular IGV.
+- Calcular totales.
+- Registrar pagos.
+- Pagos mixtos.
+- Ventas al contado.
+- Ventas al crédito.
+- Historial de ventas.
+- Consultar detalles.
+- Gestionar estados.
+
+El cálculo tributario debe respetar las reglas aplicables y evitar inconsistencias entre los importes de la venta y el comprobante electrónico.
+
+## 5.5. Facturación electrónica
+
+Debe contemplar:
+
+- Emisión de facturas.
+- Emisión de boletas.
+- Notas de crédito.
+- Notas de débito.
+- Guías de remisión.
+- Generación de comprobantes.
+- Envío a SUNAT.
+- Consulta de estado.
+- Descarga de PDF.
+- Descarga de XML.
+- Descarga de CDR.
+- Historial de envíos.
+- Gestión de rechazos.
+- Gestión de errores.
+- Reintentos controlados.
+
+## 5.6. Gestión de inventario
+
+Debe contemplar:
+
+- Almacenes.
+- Entradas.
+- Salidas.
+- Ajustes.
+- Kardex.
+- Transferencias.
+- Movimientos.
+- Stock actual.
+- Stock mínimo.
+- Alertas.
+- Historial de movimientos.
+
+Las operaciones deben mantener consistencia entre ventas e inventario.
+
+## 5.7. Gestión de caja
+
+Debe permitir:
+
+- Apertura de caja.
+- Cierre de caja.
+- Registro de ingresos.
+- Registro de egresos.
+- Arqueo.
+- Control de efectivo.
+- Movimientos.
+- Historial.
+- Diferencias de caja.
+
+## 5.8. Reportes
+
+Debe contemplar:
+
+- Reportes de ventas.
+- Reportes de productos.
+- Reportes de clientes.
+- Reportes de inventario.
+- Reportes de caja.
+- Reportes de comprobantes.
+- Reportes por fechas.
+- Reportes por tipo de documento.
+- Exportación a Excel.
+- Exportación a PDF.
+
+## 5.9. Usuarios y permisos
+
+Debe contemplar:
+
+- Usuarios.
+- Roles.
+- Permisos.
+- Administrador.
+- Vendedor.
+- Cajero.
+- Supervisor.
+- Control de acceso.
+- Historial de actividad.
+
+Los permisos deben aplicarse tanto en el backend como en la interfaz.
+
+---
+
+# 6. MÓDULO FUNDAMENTAL: CONFIGURACIÓN E INTEGRACIÓN DE LA API SUNAT
+
+**Este módulo es uno de los requisitos más importantes del proyecto. Debes darle especial prioridad en el análisis y diseño.**
+
+Quiero que la configuración de la API de facturación electrónica se gestione completamente desde el propio sistema de ventas.
+
+El cliente no debe necesitar modificar archivos `.env`, código fuente, configuraciones manuales del servidor ni registros directamente en MySQL para configurar su integración.
+
+Cada empresa debe poder ingresar sus credenciales y administrar sus datos desde la interfaz de configuración.
+
+## 6.1. Configuración de API KEY y API SECRET
+
+Implementa una sección denominada:
+
+**Configuración → Integración API SUNAT**
+
+El cliente debe poder:
+
+- Registrar API KEY.
+- Registrar API SECRET.
+- Actualizar API KEY.
+- Actualizar API SECRET.
+- Validar las credenciales.
+- Probar la conexión.
+- Consultar el estado de conexión.
+- Visualizar mensajes de error.
+- Consultar la fecha de última validación.
+
+### Reglas de seguridad
+
+- API SECRET siempre debe almacenarse cifrado.
+- No devolver el API SECRET al frontend.
+- No exponer credenciales en las propiedades de Inertia.
+- No almacenar secretos en localStorage ni sessionStorage.
+- No escribir credenciales en logs.
+- Utilizar Laravel para administrar las solicitudes autenticadas.
+- Permitir actualizar las credenciales sin modificar código.
+- Separar las credenciales de cada empresa.
+
+Las credenciales deben almacenarse de forma segura y estar relacionadas con la empresa correspondiente.
+
+## 6.2. Registro y sincronización de datos de empresa
+
+Una vez que el cliente ingrese correctamente sus credenciales, el sistema debe permitir consultar la información de su empresa mediante los endpoints disponibles en la colección.
+
+Considera:
+
+- RUC.
+- Razón social.
+- Nombre comercial.
+- Domicilio fiscal.
+- Datos tributarios.
+- Estado de la empresa.
+- Información adicional disponible en la API.
+
+El sistema debe permitir:
+
+1. Consultar los datos.
+2. Mostrar los resultados.
+3. Permitir revisar la información.
+4. Confirmar la sincronización.
+5. Guardar o actualizar los registros locales.
+6. Registrar la fecha de sincronización.
+
+La información obtenida debe poder actualizarse posteriormente.
+
+No sobrescribas datos locales de forma silenciosa. Si existen diferencias, muestra los cambios y solicita confirmación cuando corresponda.
+
+## 6.3. Gestión de sucursales y establecimientos
+
+La configuración de sucursales debe realizarse desde:
+
+**Configuración → Sucursales y establecimientos**
+
+El cliente debe poder:
+
+- Consultar las sucursales disponibles.
+- Visualizar los establecimientos.
+- Registrar nuevas sucursales si la API lo permite.
+- Actualizar sucursales si la API lo permite.
+- Sincronizar establecimientos.
+- Consultar códigos de establecimiento.
+- Visualizar direcciones.
+- Identificar sucursales activas e inactivas.
+- Seleccionar la sucursal predeterminada.
+
+Cada sucursal debe estar relacionada con su empresa.
+
+Analiza primero los endpoints de la colección para identificar las operaciones disponibles.
+
+Si la API no permite registrar o modificar sucursales, documenta esa limitación y propone cómo gestionar los datos localmente sin atribuirle operaciones inexistentes a la API.
+
+## 6.4. Gestión de series y correlativos
+
+La administración de series debe realizarse desde:
+
+**Configuración → Series de comprobantes**
+
+El cliente debe poder consultar y administrar, según las funcionalidades disponibles:
+
+- Series de facturas.
+- Series de boletas.
+- Series de notas de crédito.
+- Series de notas de débito.
+- Series de guías de remisión.
+- Tipo de comprobante.
+- Establecimiento relacionado.
+- Número de serie.
+- Correlativo.
+- Estado de la serie.
+
+Considera:
+
+- Consultar series disponibles.
+- Registrar series si está permitido.
+- Actualizar series si está permitido.
+- Sincronizar series.
+- Relacionar series con establecimientos.
+- Identificar series predeterminadas.
+- Controlar numeraciones.
+
+**IMPORTANTE:** Debes verificar si la API administra los correlativos o si estos deben gestionarse localmente.
+
+No inventes operaciones de registro, modificación o eliminación de series.
+
+Si los correlativos son administrados por la API, el sistema debe respetar ese mecanismo.
+
+Si se administran localmente, diseña mecanismos seguros para evitar duplicidad y concurrencia.
+
+## 6.5. Interfaz de configuración
+
+Diseña una pantalla centralizada utilizando shadcn/ui.
+
+Organiza la configuración en pestañas:
+
+1. Integración API.
+2. Datos de empresa.
+3. Sucursales.
+4. Series de comprobantes.
+5. Certificados digitales, si corresponde.
+6. Sincronización.
+7. Estado de conexión.
+
+Cada sección debe permitir consultar, registrar, actualizar y sincronizar la información según las operaciones disponibles.
+
+Utiliza componentes de shadcn/ui como:
+
+- Tabs.
+- Card.
+- Input.
+- Label.
+- Button.
+- Badge.
+- Dialog.
+- Alert Dialog.
+- Table.
+- Skeleton.
+- Alert.
+- Sonner.
+- Tooltip.
+- Select.
+
+## 6.6. Flujo obligatorio de configuración
+
+El flujo de configuración debe ser el siguiente:
+
+**Paso 1. Ingreso de credenciales**
+
+El cliente ingresa API KEY y API SECRET desde el módulo de configuración.
+
+**Paso 2. Validación**
+
+Laravel realiza una solicitud a la API para validar las credenciales.
+
+**Paso 3. Conexión exitosa**
+
+Si las credenciales son correctas, se habilitan las opciones de consulta y sincronización.
+
+**Paso 4. Consulta de empresa**
+
+El sistema obtiene la información disponible de la empresa.
+
+**Paso 5. Consulta de sucursales**
+
+El sistema obtiene las sucursales y establecimientos disponibles.
+
+**Paso 6. Consulta de series**
+
+El sistema obtiene las series disponibles.
+
+**Paso 7. Revisión de información**
+
+El cliente visualiza la información recuperada y revisa las diferencias con los datos locales.
+
+**Paso 8. Sincronización**
+
+El cliente confirma y el sistema actualiza la información correspondiente en MySQL.
+
+**Paso 9. Configuración completada**
+
+Los módulos de ventas y facturación electrónica ya pueden utilizar los datos configurados.
+
+## 6.7. Configuración centralizada y consumo automático
+
+Este requisito es obligatorio.
+
+Los módulos de ventas y facturación electrónica deben consumir automáticamente la configuración de la empresa.
+
+Por ejemplo, cuando el cliente realice una venta y genere una factura:
+
+- Se utilizará la empresa configurada.
+- Se utilizará el RUC correspondiente.
+- Se utilizará el establecimiento seleccionado.
+- Se utilizará la serie configurada.
+- Se utilizarán las credenciales correspondientes.
+- Se respetará el mecanismo de correlativos.
+
+No se debe solicitar nuevamente esta información en cada venta.
+
+La configuración debe ser centralizada y reutilizable por todos los módulos.
+
+## 6.8. Arquitectura de configuración
+
+Propón las tablas necesarias, considerando:
+
+- api_integrations.
+- companies.
+- establishments.
+- document_series.
+- company_settings.
+- api_sync_logs.
+- api_connection_logs.
+- certificates.
+
+Puedes modificar o ampliar esta estructura según el análisis.
+
+Cada integración debe estar relacionada con la empresa correspondiente.
+
+Diseña un mecanismo que permita cambiar credenciales y mantener la integridad de las operaciones pendientes.
+
+## 6.9. Aislamiento multiempresa
+
+Aunque inicialmente el sistema pueda comenzar con una empresa, la arquitectura debe estar preparada para administrar varias empresas.
+
+Cada empresa debe tener:
+
+- Sus propias credenciales.
+- Sus datos tributarios.
+- Sus sucursales.
+- Sus establecimientos.
+- Sus series.
+- Sus configuraciones.
+- Sus documentos electrónicos.
+
+Ninguna empresa debe poder consultar o modificar la información de otra.
+
+Todas las consultas y operaciones deben validar el contexto de empresa y autorización del usuario.
+
+---
+
+# 7. ESTÁNDAR OBLIGATORIO DE FRONTEND: SHADCN/UI
+
+Quiero que todo el frontend utilice shadcn/ui como biblioteca principal de componentes.
+
+Documentación oficial:
+
+https://ui.shadcn.com/
+
+No quiero que se mezclen diferentes bibliotecas de componentes sin una justificación técnica.
+
+Debes consultar la documentación oficial y seleccionar los componentes adecuados para cada pantalla.
+
+## 7.1. Componentes de interfaz
+
+Utiliza los componentes oficiales cuando corresponda:
+
+- Button.
+- Input.
+- Label.
+- Textarea.
+- Select.
+- Checkbox.
+- Radio Group.
+- Switch.
+- Dialog.
+- Alert Dialog.
+- Sheet.
+- Drawer.
+- Dropdown Menu.
+- Navigation Menu.
+- Sidebar.
+- Tabs.
+- Table.
+- Data Table.
+- Card.
+- Badge.
+- Avatar.
+- Tooltip.
+- Popover.
+- Calendar.
+- Date Picker.
+- Command.
+- Combobox.
+- Breadcrumb.
+- Pagination.
+- Skeleton.
+- Sonner.
+- Alert.
+- Separator.
+- Accordion.
+- Collapsible.
+- Progress.
+- Chart.
+
+La lista es referencial y debe adaptarse a las necesidades de cada módulo.
+
+## 7.2. Formularios
+
+Los formularios deben tener un diseño uniforme.
+
+Considera:
+
+- Campos de texto.
+- Campos numéricos.
+- Selectores.
+- Autocompletados.
+- Fechas.
+- Validaciones.
+- Mensajes de error.
+- Estados de carga.
+- Botones de acción.
+- Confirmaciones.
+
+## 7.3. Tablas y Data Tables
+
+Para productos, clientes, ventas, inventario y comprobantes utiliza componentes Table y Data Table de shadcn/ui.
+
+Considera TanStack Table cuando se necesiten:
+
+- Búsqueda.
+- Ordenamiento.
+- Paginación.
+- Filtros.
+- Columnas configurables.
+- Selección de registros.
+- Acciones por fila.
+- Menús desplegables.
+- Expansión de filas.
+- Estados mediante Badge.
+
+## 7.4. Dashboard y navegación
+
+Utiliza shadcn/ui para:
+
+- Sidebar.
+- Header.
+- Navegación.
+- Tarjetas de indicadores.
+- Gráficos.
+- Tablas de actividad.
+- Filtros.
+- Menús de usuario.
+- Notificaciones.
+
+## 7.5. Sistema de diseño
+
+Establece una identidad visual uniforme:
+
+- Paleta de colores.
+- Tipografía.
+- Tamaños de fuente.
+- Espaciados.
+- Bordes.
+- Radios.
+- Sombras.
+- Estados de botones.
+- Estados de formularios.
+- Mensajes de error.
+- Estados de carga.
+
+Prioriza un diseño empresarial, moderno, minimalista, limpio y profesional.
+
+Evita:
+
+- Gradientes innecesarios.
+- Exceso de bordes.
+- Tarjetas innecesarias.
+- Colores demasiado llamativos.
+- Diferentes estilos de botones.
+- Interfaces recargadas.
+- Componentes duplicados.
+
+## 7.6. Organización de componentes
+
+Propón una estructura como:
+
+- `components/ui/`: componentes base de shadcn/ui.
+- `components/layout/`: sidebar, header y navegación.
+- `components/forms/`: formularios reutilizables.
+- `components/tables/`: tablas y filtros.
+- `components/modals/`: diálogos.
+- `components/shared/`: componentes compartidos.
+- `components/dashboard/`: dashboard.
+- `components/sales/`: componentes de ventas.
+- `components/products/`: componentes de productos.
+- `components/customers/`: componentes de clientes.
+- `components/billing/`: componentes de facturación.
+
+Adapta esta estructura a la organización real del proyecto y evita duplicar responsabilidades.
+
+## 7.7. Reglas obligatorias
+
+- Utiliza shadcn/ui como estándar de interfaz.
+- Consulta la documentación oficial.
+- Utiliza Tailwind CSS para personalizaciones.
+- No desarrolles desde cero componentes que ya proporciona shadcn/ui.
+- No mezcles bibliotecas de UI innecesariamente.
+- Mantén consistencia visual.
+- Considera accesibilidad.
+- Implementa responsive design.
+- Reutiliza componentes.
+- Mantén el código organizado.
+
+---
+
+# 8. ARQUITECTURA TÉCNICA DEL BACKEND
+
+Diseña una arquitectura profesional en Laravel.
+
+Define la responsabilidad de:
+
+- Routes.
+- Controllers.
+- Models.
+- Services.
+- Form Requests.
+- Middleware.
+- Policies.
+- Gates.
+- Jobs.
+- Queues.
+- Events.
+- Listeners.
+- Notifications.
+- Exceptions.
+- Resources, cuando sean necesarios.
+- Integraciones externas.
+
+Considera servicios independientes para:
+
+- ApiSunatService.
+- ApiAuthenticationService.
+- CompanyConfigurationService.
+- EstablishmentService.
+- DocumentSeriesService.
+- CustomerService.
+- ProductService.
+- SalesService.
+- ElectronicDocumentService.
+- InventoryService.
+- CashRegisterService.
+
+Estos nombres son propuestas iniciales, no una estructura obligatoria.
+
+La lógica de negocio no debe concentrarse en los controladores.
+
+Diseña una estrategia de integración que permita administrar credenciales dinámicas por empresa, sin depender de variables globales de entorno para los clientes.
+
+---
+
+# 9. DISEÑO DE BASE DE DATOS MYSQL
+
+Diseña el modelo completo de base de datos.
+
+Considera inicialmente:
+
+### Seguridad y usuarios
+
+- users.
+- roles.
+- permissions.
+- model_has_roles.
+- model_has_permissions.
+
+### Empresas y configuración
+
+- companies.
+- establishments.
+- api_integrations.
+- company_settings.
+- document_series.
+- certificates.
+- api_sync_logs.
+- api_connection_logs.
+
+### Productos e inventario
+
+- products.
+- categories.
+- units.
+- warehouses.
+- stock_movements.
+- inventory_adjustments.
+
+### Clientes
+
+- customers.
+- customer_addresses.
+
+### Ventas
+
+- sales.
+- sale_details.
+- payments.
+- payment_methods.
+
+### Caja
+
+- cash_registers.
+- cash_movements.
+- cash_sessions.
+
+### Facturación electrónica
+
+- electronic_documents.
+- electronic_document_details.
+- document_responses.
+- document_logs.
+- document_files.
+
+Puedes agregar, modificar o eliminar tablas según el análisis.
+
+Para cada tabla documenta:
+
+1. Nombre.
+2. Finalidad.
+3. Campos.
+4. Tipo de dato.
+5. Clave primaria.
+6. Claves foráneas.
+7. Índices.
+8. Relaciones.
+9. Restricciones.
+10. Reglas de integridad.
+
+Considera:
+
+- Transacciones.
+- Concurrencia.
+- Integridad referencial.
+- Índices.
+- Eliminación lógica cuando corresponda.
+- Auditoría.
+- Consistencia de información.
+- Protección de credenciales.
+- Control de correlativos.
+
+---
+
+# 10. FLUJOS DE NEGOCIO
+
+Documenta paso a paso los siguientes procesos:
+
+1. Registro de empresa.
+2. Configuración de API KEY y API SECRET.
+3. Validación de conexión.
+4. Consulta de datos de empresa.
+5. Sincronización de datos.
+6. Consulta y sincronización de sucursales.
+7. Consulta y sincronización de series.
+8. Configuración de establecimiento predeterminado.
+9. Configuración de serie predeterminada.
+10. Registro de clientes.
+11. Registro de productos.
+12. Apertura de caja.
+13. Registro de una venta.
+14. Emisión de factura.
+15. Emisión de boleta.
+16. Envío a SUNAT.
+17. Recepción de respuesta.
+18. Almacenamiento de PDF, XML y CDR.
+19. Consulta de estado.
+20. Gestión de rechazos.
+21. Emisión de notas de crédito.
+22. Emisión de notas de débito.
+23. Anulación de comprobantes.
+24. Cierre de caja.
+
+Para cada flujo indica:
+
+- Pasos.
+- Tablas involucradas.
+- Endpoints utilizados.
+- Servicios Laravel.
+- Pantallas React.
+- Componentes shadcn/ui.
+- Validaciones.
+- Respuestas esperadas.
+- Posibles errores.
+
+---
+
+# 11. SEGURIDAD Y CONFIABILIDAD
+
+Diseña una estrategia de seguridad que contemple:
+
+- Autenticación.
+- Autorización.
+- Protección de credenciales.
+- Cifrado de API SECRET.
+- Protección de certificados digitales.
+- Aislamiento multiempresa.
+- Protección contra acceso no autorizado.
+- Validaciones de backend.
+- Protección CSRF.
+- Protección contra inyección SQL.
+- Control de concurrencia.
+- Transacciones.
+- Auditoría.
+- Logs.
+- Reintentos controlados.
+- Idempotencia.
+- Gestión de errores.
+- Respaldos.
+- Recuperación.
+
+Un comprobante electrónico no debe duplicarse por reintentos ni perder trazabilidad cuando falle la comunicación con SUNAT.
+
+Implementa una estrategia para manejar operaciones pendientes, respuestas tardías y errores de comunicación.
+
+---
+
+# 12. PLAN DE IMPLEMENTACIÓN POR FASES
+
+Después de completar todo el análisis, genera un plan de desarrollo organizado en fases.
+
+### Fase 1. Análisis funcional y técnico
+
+- Análisis completo de Postman.
+- Inventario de endpoints.
+- Identificación de funcionalidades.
+- Diseño de procesos.
+- Definición de arquitectura.
+
+### Fase 2. Configuración del proyecto
+
+- Laravel.
+- React.
+- Inertia.js.
+- Tailwind CSS.
+- shadcn/ui.
+- MySQL.
+- Estructura de carpetas.
+
+### Fase 3. Seguridad y usuarios
+
+- Autenticación.
+- Usuarios.
+- Roles.
+- Permisos.
+- Autorizaciones.
+
+### Fase 4. Configuración de empresa e integración API
+
+- API KEY.
+- API SECRET.
+- Validación de credenciales.
+- Datos de empresa.
+- Sucursales.
+- Establecimientos.
+- Series.
+- Correlativos.
+- Certificados.
+- Sincronización.
+
+### Fase 5. Clientes y productos
+
+- Gestión de clientes.
+- Consulta de DNI y RUC.
+- Productos.
+- Categorías.
+- Unidades.
+- Precios.
+
+### Fase 6. Inventario
+
+- Almacenes.
+- Entradas.
+- Salidas.
+- Kardex.
+- Ajustes.
+- Stock.
+
+### Fase 7. Ventas y caja
+
+- Registro de ventas.
+- Carrito.
+- Pagos.
+- Caja.
+- Apertura.
+- Cierre.
+
+### Fase 8. Integración de facturación electrónica
+
+- Facturas.
+- Boletas.
+- Notas de crédito.
+- Notas de débito.
+- Guías de remisión.
+- Envío.
+- Respuestas.
+- PDF.
+- XML.
+- CDR.
+
+### Fase 9. Reportes y dashboard
+
+- Estadísticas.
+- Reportes.
+- Filtros.
+- Gráficos.
+- Exportaciones.
+
+### Fase 10. Pruebas integrales
+
+- Pruebas unitarias.
+- Pruebas funcionales.
+- Pruebas de integración.
+- Pruebas de concurrencia.
+- Pruebas de seguridad.
+- Pruebas de facturación.
+
+### Fase 11. Optimización y despliegue
+
+- Optimización de consultas.
+- Colas.
+- Caché.
+- Seguridad.
+- Configuración de producción.
+- Respaldos.
+- Monitoreo.
+
+Para cada fase especifica:
+
+- Objetivo.
+- Funcionalidades.
+- Tareas técnicas.
+- Archivos y módulos.
+- Tablas.
+- Endpoints.
+- Componentes shadcn/ui.
+- Dependencias.
+- Criterios de aceptación.
+- Resultado esperado.
+
+---
+
+# 13. MATRIZ DE TRAZABILIDAD
+
+Genera una matriz completa que relacione los endpoints de Postman con las funcionalidades del sistema.
+
+| Módulo | Funcionalidad | Endpoint | Método HTTP | Tabla MySQL | Servicio Laravel | Pantalla React | Componente UI |
+|---|---|---|---|---|---|---|---|
+
+Incluye especialmente la trazabilidad del módulo de configuración:
+
+- Validación de credenciales.
+- Consulta de empresa.
+- Sincronización de empresa.
+- Consulta de sucursales.
+- Sincronización de sucursales.
+- Consulta de series.
+- Sincronización de series.
+
+Esta matriz permitirá conocer exactamente cómo se implementará cada funcionalidad.
+
+---
+
+# 14. DISEÑO DE INTERFAZ Y EXPERIENCIA DE USUARIO
+
+Propón las pantallas principales del sistema:
+
+1. Login.
+2. Dashboard.
+3. Productos.
+4. Categorías.
+5. Clientes.
+6. Ventas.
+7. Historial de ventas.
+8. Comprobantes electrónicos.
+9. Notas de crédito y débito.
+10. Guías de remisión.
+11. Inventario.
+12. Almacenes.
+13. Kardex.
+14. Caja.
+15. Reportes.
+16. Usuarios.
+17. Roles y permisos.
+18. Configuración general.
+19. Integración API SUNAT.
+20. Datos de empresa.
+21. Sucursales.
+22. Series.
+23. Certificados.
+24. Historial de sincronizaciones.
+
+Para cada pantalla define:
+
+- Objetivo.
+- Información mostrada.
+- Acciones disponibles.
+- Formularios.
+- Tablas.
+- Filtros.
+- Modales.
+- Componentes shadcn/ui.
+- Validaciones.
+- Estados de carga.
+- Estados vacíos.
+- Mensajes de éxito y error.
+
+---
+
+# 15. ESTRATEGIA DE PRUEBAS
+
+Define cómo verificar:
+
+- Configuración de credenciales.
+- Validación de API KEY y API SECRET.
+- Sincronización de empresa.
+- Sincronización de sucursales.
+- Sincronización de series.
+- Aislamiento entre empresas.
+- Registro de clientes.
+- Registro de productos.
+- Cálculos de ventas.
+- Control de inventario.
+- Apertura y cierre de caja.
+- Emisión de facturas.
+- Emisión de boletas.
+- Emisión de notas.
+- Envío a SUNAT.
+- Descarga de documentos.
+- Manejo de rechazos.
+- Reintentos.
+- Concurrencia.
+- Seguridad.
+
+Incluye criterios de aceptación para cada proceso.
+
+---
+
+# 16. ENTREGABLES FINALES OBLIGATORIOS
+
+Al finalizar el análisis debes entregar:
+
+1. Resumen ejecutivo.
+2. Inventario completo de endpoints.
+3. Análisis individual de cada endpoint.
+4. Mapa de funcionalidades de la API.
+5. Funcionalidades disponibles y faltantes.
+6. Diseño funcional del sistema.
+7. Arquitectura técnica.
+8. Estructura de carpetas.
+9. Diseño de base de datos MySQL.
+10. Diagrama entidad-relación.
+11. Diagramas de arquitectura.
+12. Diagramas de flujos de negocio.
+13. Matriz de trazabilidad.
+14. Diseño del módulo de configuración API.
+15. Flujo de registro y sincronización de empresa.
+16. Flujo de sucursales y establecimientos.
+17. Flujo de series y correlativos.
+18. Inventario de componentes shadcn/ui.
+19. Diseño de pantallas.
+20. Plan de implementación por fases.
+21. Estrategia de seguridad.
+22. Estrategia de pruebas.
+23. Riesgos técnicos.
+24. Recomendaciones.
+25. Orden recomendado de desarrollo.
+
+---
+
+# 17. REGLAS OBLIGATORIAS DE TRABAJO
+
+Cumple estrictamente las siguientes instrucciones:
+
+1. Analiza el 100 % de la colección de Postman.
+2. No omitas carpetas ni endpoints.
+3. No inventes rutas ni funcionalidades.
+4. No inventes parámetros ni respuestas.
+5. Utiliza los ejemplos reales de Postman.
+6. Identifica las dependencias entre endpoints.
+7. Respeta las reglas tributarias de SUNAT Perú.
+8. Diferencia funcionalidades de API y funcionalidades propias del sistema.
+9. Utiliza Laravel + React + Inertia.js como arquitectura principal.
+10. Utiliza shadcn/ui como estándar obligatorio del frontend.
+11. Utiliza Tailwind CSS para los estilos.
+12. Utiliza MySQL como base de datos.
+13. Diseña la configuración de API mediante credenciales dinámicas por empresa.
+14. Permite administrar empresa, sucursales y series desde el frontend.
+15. Evita modificaciones manuales de archivos `.env` para configurar clientes.
+16. Protege API KEY y API SECRET.
+17. Diseña correctamente el aislamiento multiempresa.
+18. No dupliques información innecesariamente.
+19. Mantén trazabilidad de las operaciones.
+20. No empieces a programar durante esta etapa.
+21. No modifiques la colección de Postman.
+22. Si encuentras información faltante, documéntala.
+23. Si necesitas documentación adicional, consulta primero fuentes oficiales.
+24. No des por terminada una sección si todavía existen endpoints sin analizar.
+
+Si el análisis es demasiado extenso, divídelo en entregas ordenadas y continúa hasta completar el 100 % de la colección.
+
+No reduzcas el análisis para responder más rápido.
+
+---
+
+# 18. RESULTADO FINAL ESPERADO
+
+Quiero obtener un documento técnico y funcional de nivel profesional que sirva como hoja de ruta para desarrollar un **Sistema Integral de Ventas con Facturación Electrónica SUNAT Perú**.
+
+El sistema deberá construirse utilizando:
+
+- Laravel.
+- React.
+- Inertia.js.
+- shadcn/ui.
+- Tailwind CSS.
+- MySQL.
+
+La aplicación debe tener una interfaz moderna, profesional, responsive y consistente.
+
+La integración con mi API debe estar centralizada y ser dinámica.
+
+El cliente debe poder ingresar su API KEY y API SECRET, validar la conexión y administrar desde el módulo de configuración:
+
+- Los datos de su empresa.
+- Sus sucursales.
+- Sus establecimientos.
+- Sus series de comprobantes.
+- Sus configuraciones de facturación.
+
+Los demás módulos deben utilizar automáticamente esta información.
+
+La arquitectura debe estar preparada para soportar varias empresas, manteniendo aisladas sus credenciales, configuraciones, documentos y operaciones.
+
+El proyecto debe poder desarrollarse posteriormente módulo por módulo, respetando el plan aprobado y evitando improvisaciones, duplicidad de código y errores de integración.
+
+**ORDEN DE TRABAJO OBLIGATORIO:**
+
+1. Analizar completamente la colección de Postman.
+2. Documentar todos los endpoints.
+3. Identificar las funcionalidades disponibles.
+4. Diseñar el sistema funcional.
+5. Diseñar la arquitectura.
+6. Diseñar la base de datos.
+7. Diseñar la configuración dinámica de la API.
+8. Definir las pantallas y componentes shadcn/ui.
+9. Elaborar la matriz de trazabilidad.
+10. Presentar el plan de implementación por fases.
+
+**NO PROGRAMAR TODAVÍA. PRIMERO REALIZA EL ANÁLISIS COMPLETO Y ENTREGA EL PLAN DE IMPLEMENTACIÓN.**
