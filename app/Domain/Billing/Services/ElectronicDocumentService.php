@@ -502,6 +502,13 @@ class ElectronicDocumentService
 
     private function api(ElectronicDocument $document): BillingApi
     {
+        if ($document->fromAnotherAccount()) {
+            throw new SunatApiException(
+                "Este comprobante se emitió con otra cuenta de la API ({$document->api_host}); no se puede consultar ni modificar con las credenciales actuales.",
+                errorCode: 'otra_cuenta',
+            );
+        }
+
         return $this->factory->billingFor(Company::query()->findOrFail($document->company_id));
     }
 }

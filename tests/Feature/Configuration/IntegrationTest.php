@@ -6,6 +6,7 @@ use App\Domain\Company\Enums\IntegrationStatus;
 use App\Domain\Company\Models\ApiIntegration;
 use App\Domain\Company\Models\Company;
 use App\Domain\Security\SystemRole;
+use App\Integrations\SunatApi\AllowedBaseUrls;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -124,17 +125,47 @@ class IntegrationTest extends TestCase
         $this->assertDatabaseCount('api_integrations', 0);
     }
 
-    public function test_base_url_must_be_in_the_allow_list()
+    public function test_base_url_is_free_but_never_internal()
     {
         [$admin] = $this->admin();
 
+        // Cualquier HTTPS público es válido (cada cuenta puede tener su URL).
+        $this->assertNull(AllowedBaseUrls::problem('https://otra-api.example.com/api/v2'));
+        $this->assertNull(AllowedBaseUrls::problem('https://api.proveedor.pe:8443/v1'));
+
+        // Lo que apunta a la red interna o expone datos, nunca.
+        AllowedBaseUrls::resolveUsing(fn (string $host): array => $host === 'interno.example.com' ? ['10.0.0.5'] : ['93.184.216.34']);
+        foreach ([
+            'http://otra-api.example.com/api/v1',      // sin HTTPS
+            'https://127.0.0.1/api',                   // loopback
+            'https://169.254.169.254/latest',          // metadatos de la nube
+            'https://192.168.1.10/api',                // red privada
+            'https://[::1]/api',                       // loopback IPv6
+            'https://localhost/api',
+            'https://interno.example.com/api',         // DNS que resuelve a IP privada
+            'https://user:pass@otra-api.example.com',  // credenciales en la URL
+            'https://otra-api.example.com/api?x=1',    // parámetros
+            'no-es-una-url',
+        ] as $url) {
+            $this->assertNotNull(AllowedBaseUrls::problem($url), $url);
+        }
+
+        AllowedBaseUrls::resolveUsing(fn (string $host): array => []);
+        $this->assertStringContainsString('No se encontró', (string) AllowedBaseUrls::problem('https://no-existe.example.com/api'));
+
+        // El formulario muestra el motivo y no llama a la API.
         $this->actingAs($admin)
             ->put(route('configuration.integration.update'), [
-                'base_url' => 'https://atacante.example.com/api/v1', 'api_key' => 'abcd', 'api_secret' => 'abcd',
+                'base_url' => 'https://127.0.0.1/api/v1', 'api_key' => 'abcd', 'api_secret' => 'abcd',
             ])
-            ->assertSessionHasErrors('base_url');
-
+            ->assertSessionHasErrors(['base_url' => 'La URL no puede apuntar a la red interna.']);
         Http::assertNothingSent();
+
+        // Endurecimiento opcional por .env: solo los hosts listados.
+        AllowedBaseUrls::resolveUsing(fn (string $host): array => ['93.184.216.34']);
+        config(['sunat_api.allowed_hosts' => ['sunat.kodevo.es']]);
+        $this->assertNotNull(AllowedBaseUrls::problem('https://otra-api.example.com/api/v1'));
+        $this->assertNull(AllowedBaseUrls::problem('https://sunat.kodevo.es/api/v1'));
     }
 
     public function test_blank_secret_keeps_the_current_one()

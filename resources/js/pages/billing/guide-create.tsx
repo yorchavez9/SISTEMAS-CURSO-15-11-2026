@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import billing from '@/routes/billing';
+import { DatePicker } from '@/components/shared/date-picker';
 
 type Point = {
     ubigeo: string;
@@ -243,11 +244,10 @@ export default function GuideCreate({
                             label="Fecha de emisión"
                             error={errors.issue_date}
                         >
-                            <Input
-                                type="date"
+                            <DatePicker
                                 value={d.issue_date}
-                                onChange={(e) =>
-                                    form.setData('issue_date', e.target.value)
+                                onChange={(value) =>
+                                    form.setData('issue_date', value)
                                 }
                             />
                         </Field>
@@ -255,14 +255,10 @@ export default function GuideCreate({
                             label="Fecha de traslado"
                             error={errors.transfer_date}
                         >
-                            <Input
-                                type="date"
+                            <DatePicker
                                 value={d.transfer_date}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'transfer_date',
-                                        e.target.value,
-                                    )
+                                onChange={(value) =>
+                                    form.setData('transfer_date', value)
                                 }
                             />
                         </Field>
@@ -545,13 +541,12 @@ export default function GuideCreate({
                                     label="Entrega al transportista"
                                     error={errors.delivery_to_carrier_date}
                                 >
-                                    <Input
-                                        type="date"
+                                    <DatePicker
                                         value={d.delivery_to_carrier_date}
-                                        onChange={(e) =>
+                                        onChange={(value) =>
                                             form.setData(
                                                 'delivery_to_carrier_date',
-                                                e.target.value,
+                                                value,
                                             )
                                         }
                                     />
@@ -627,7 +622,7 @@ export default function GuideCreate({
                                         {d.drivers.map((driver, index) => (
                                             <div
                                                 key={index}
-                                                className="grid gap-3 rounded-md border p-3 md:grid-cols-[7rem_10rem_1fr_1fr_9rem_auto] md:items-end"
+                                                className="grid gap-3 rounded-lg bg-muted/40 p-3 md:grid-cols-[7rem_10rem_1fr_1fr_9rem_auto] md:items-end"
                                             >
                                                 <Field
                                                     label={

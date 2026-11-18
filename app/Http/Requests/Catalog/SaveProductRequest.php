@@ -51,6 +51,8 @@ class SaveProductRequest extends FormRequest
             'sale_price' => ['required', 'numeric', 'min:0', 'max:99999999', 'decimal:0,6'],
             'min_price' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,6', 'lte:sale_price'],
             'tracks_stock' => ['boolean'],
+            // Imagen opcional al crear (al editar se gestionan aparte).
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=4000,max_height=4000'],
             'barcodes' => ['array', 'max:10'],
             'barcodes.*' => ['string', 'max:50', 'regex:/^[A-Za-z0-9-]+$/',
                 Rule::unique('product_barcodes', 'barcode')->where('company_id', $companyId)
@@ -129,6 +131,7 @@ class SaveProductRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'image' => 'imagen',
             'code' => 'código', 'name' => 'nombre', 'description' => 'descripción', 'type' => 'tipo',
             'category_id' => 'categoría', 'unit_id' => 'unidad de medida', 'sunat_product_code' => 'código SUNAT',
             'igv_affectation' => 'afectación del IGV', 'purchase_price' => 'precio de compra', 'sale_price' => 'precio de venta',

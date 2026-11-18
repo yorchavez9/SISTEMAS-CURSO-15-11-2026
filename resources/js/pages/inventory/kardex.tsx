@@ -5,7 +5,6 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { Money } from '@/components/shared/money';
 import { PageHeader } from '@/components/shared/page-header';
 import { DataTablePagination } from '@/components/tables/data-table-pagination';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -27,6 +26,7 @@ import { formatQuantity } from '@/lib/quantity';
 import { cn } from '@/lib/utils';
 import inventory from '@/routes/inventory';
 import type { KardexRow, Option, Paginated } from '@/types';
+import { DatePicker } from '@/components/shared/date-picker';
 
 type Props = {
     product: { id: number; code: string; name: string; unit: string } | null;
@@ -127,11 +127,11 @@ export default function KardexPage({
                         >
                             Desde
                         </Label>
-                        <Input
+                        <DatePicker
+                            clearable
                             id="from"
-                            type="date"
                             value={filters.from ?? ''}
-                            onChange={(e) => visit({ from: e.target.value })}
+                            onChange={(value) => visit({ from: value })}
                             className="w-40"
                         />
                     </div>
@@ -142,11 +142,11 @@ export default function KardexPage({
                         >
                             Hasta
                         </Label>
-                        <Input
+                        <DatePicker
+                            clearable
                             id="to"
-                            type="date"
                             value={filters.to ?? ''}
-                            onChange={(e) => visit({ to: e.target.value })}
+                            onChange={(value) => visit({ to: value })}
                             className="w-40"
                         />
                     </div>
@@ -165,7 +165,7 @@ export default function KardexPage({
                     />
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
+                        <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                             <Table>
                                 <TableHeader>
                                     <TableRow>

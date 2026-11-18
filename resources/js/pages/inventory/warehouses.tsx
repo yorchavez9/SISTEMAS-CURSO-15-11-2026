@@ -197,7 +197,7 @@ export default function WarehousesPage({
                         description="Registra o sincroniza una sucursal en Configuración: su almacén se crea automáticamente."
                     />
                 ) : (
-                    <div className="overflow-hidden rounded-lg border">
+                    <div className="overflow-hidden rounded-xl bg-card shadow-soft">
                         <Table>
                             <TableHeader>
                                 <TableRow>

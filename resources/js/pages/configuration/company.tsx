@@ -490,7 +490,7 @@ export default function CompanyPage({
                                     </AlertDescription>
                                 </Alert>
                             )}
-                            <details className="rounded-lg border p-3">
+                            <details className="rounded-lg bg-muted/40 p-3">
                                 <summary className="cursor-pointer text-sm font-medium">
                                     Opciones avanzadas
                                 </summary>

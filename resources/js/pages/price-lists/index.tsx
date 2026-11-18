@@ -163,7 +163,7 @@ export default function PriceListsIndex({
                         description="Todos los clientes usan el precio de venta del producto."
                     />
                 ) : (
-                    <div className="overflow-hidden rounded-lg border">
+                    <div className="overflow-hidden rounded-xl bg-card shadow-soft">
                         <Table>
                             <TableHeader>
                                 <TableRow>

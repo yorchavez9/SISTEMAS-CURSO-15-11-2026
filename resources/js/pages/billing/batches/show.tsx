@@ -181,7 +181,7 @@ export default function BatchShow({
                     </CardContent>
                 </Card>
 
-                <div className="overflow-x-auto rounded-lg border">
+                <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                     <Table>
                         <TableHeader>
                             <TableRow>

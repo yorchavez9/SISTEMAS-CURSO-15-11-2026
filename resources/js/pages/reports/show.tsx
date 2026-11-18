@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/table';
 import { formatMoney } from '@/lib/money';
 import reports from '@/routes/reports';
+import { DatePicker } from '@/components/shared/date-picker';
 
 type FilterDef = {
     key: string;
@@ -191,7 +192,7 @@ export default function ReportShow({
 
                 <form
                     onSubmit={apply}
-                    className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
+                    className="flex flex-wrap items-end gap-3 rounded-xl bg-card p-4 shadow-soft"
                 >
                     {report.filters.map((f) => {
                         switch (f.type) {
@@ -202,13 +203,13 @@ export default function ReportShow({
                                             <Label htmlFor="r-from">
                                                 Desde
                                             </Label>
-                                            <Input
+                                            <DatePicker
+                                                clearable
                                                 id="r-from"
-                                                type="date"
                                                 className="w-40"
                                                 value={values.desde ?? ''}
-                                                onChange={(e) =>
-                                                    set('desde', e.target.value)
+                                                onChange={(value) =>
+                                                    set('desde', value)
                                                 }
                                             />
                                             <InputError
@@ -217,13 +218,13 @@ export default function ReportShow({
                                         </div>
                                         <div className="grid gap-1.5">
                                             <Label htmlFor="r-to">Hasta</Label>
-                                            <Input
+                                            <DatePicker
+                                                clearable
                                                 id="r-to"
-                                                type="date"
                                                 className="w-40"
                                                 value={values.hasta ?? ''}
-                                                onChange={(e) =>
-                                                    set('hasta', e.target.value)
+                                                onChange={(value) =>
+                                                    set('hasta', value)
                                                 }
                                             />
                                         </div>
@@ -358,7 +359,7 @@ export default function ReportShow({
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="overflow-x-auto rounded-lg border">
+                        <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                             <Table>
                                 <TableHeader>
                                     <TableRow>

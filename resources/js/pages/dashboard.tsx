@@ -1,4 +1,4 @@
-import { Deferred, Head, Link, router } from '@inertiajs/react';
+import { Deferred, Head, Link, router, usePoll } from '@inertiajs/react';
 import {
     AlertTriangle,
     CircleAlert,
@@ -6,6 +6,8 @@ import {
     FileClock,
     FileX2,
     Settings2,
+    TrendingDown,
+    TrendingUp,
 } from 'lucide-react';
 import {
     Area,
@@ -17,6 +19,7 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
+import { DonutCard } from '@/components/dashboard/donut-card';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Money } from '@/components/shared/money';
 import { PageHeader } from '@/components/shared/page-header';
@@ -35,7 +38,6 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -57,6 +59,7 @@ import { formatDateTime } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { dashboard } from '@/routes';
 import sales from '@/routes/sales';
+import { DatePicker } from '@/components/shared/date-picker';
 
 type Amount = { total: string; count: number };
 type Ranked = { label: string; total: string };
@@ -69,6 +72,7 @@ type DashboardData = {
         range: Amount;
         income: string;
         receivable: string;
+        previous: { from: string; to: string; range: Amount; income: string };
         documents: {
             accepted_invoices: number;
             accepted_receipts: number;
@@ -77,6 +81,7 @@ type DashboardData = {
         };
     };
     daily: { date: string; total: string; count: number }[];
+    dailyPrevious: { date: string; total: string; count: number }[];
     byMethod: Ranked[];
     byEstablishment: Ranked[];
     byKind: Ranked[];
@@ -120,6 +125,7 @@ type Fiscal = {
 } | null;
 
 const salesConfig = {
+    previous: { label: 'Periodo anterior', color: 'var(--muted-foreground)' },
     total: { label: 'Ventas', color: 'var(--chart-1)' },
 } satisfies ChartConfig;
 
@@ -131,29 +137,98 @@ const compact = (value: number) =>
 
 const shortDate = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
 
-function StatTile({
+/** Variación porcentual frente al periodo anterior (null si no hay base). */
+function delta(current: number, previous: number): number | null {
+    if (previous === 0) {
+        return current === 0 ? 0 : null;
+    }
+
+    return ((current - previous) / previous) * 100;
+}
+
+const avgTicket = (a: Amount) => (a.count > 0 ? Number(a.total) / a.count : 0);
+
+function KpiCard({
     title,
-    amount,
+    value,
     hint,
+    current,
+    previous,
 }: {
     title: string;
-    amount: string;
-    hint?: string;
+    value: string;
+    hint: string;
+    current?: number;
+    previous?: number;
 }) {
+    const change =
+        current !== undefined && previous !== undefined
+            ? delta(current, previous)
+            : undefined;
+    const up = (change ?? 0) >= 0;
+
     return (
-        <Card className="gap-1 py-4">
-            <CardHeader className="px-4">
-                <CardDescription>{title}</CardDescription>
+        <Card className="gap-2 py-5">
+            <CardHeader className="px-5">
+                <CardDescription className="text-sm">{title}</CardDescription>
             </CardHeader>
-            <CardContent className="px-4">
-                <div className="text-2xl font-semibold tracking-tight">
-                    <Money amount={amount} />
+            <CardContent className="space-y-2 px-5">
+                <div className="text-2xl font-semibold tracking-tight tabular-nums">
+                    {value}
                 </div>
-                {hint && (
-                    <p className="text-xs text-muted-foreground">{hint}</p>
-                )}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                    {change !== undefined && (
+                        <span
+                            className={
+                                change === null
+                                    ? 'inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground'
+                                    : up
+                                      ? 'inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 font-medium text-success'
+                                      : 'inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 font-medium text-destructive'
+                            }
+                        >
+                            {change === null ? (
+                                'Nuevo'
+                            ) : (
+                                <>
+                                    {up ? (
+                                        <TrendingUp
+                                            className="size-3"
+                                            aria-hidden
+                                        />
+                                    ) : (
+                                        <TrendingDown
+                                            className="size-3"
+                                            aria-hidden
+                                        />
+                                    )}
+                                    {up ? '+' : ''}
+                                    {change.toFixed(1)} %
+                                </>
+                            )}
+                        </span>
+                    )}
+                    <span className="text-muted-foreground">
+                        {change !== undefined ? 'vs. periodo anterior · ' : ''}
+                        {hint}
+                    </span>
+                </div>
             </CardContent>
         </Card>
+    );
+}
+
+function MiniStat({ label, amount }: { label: string; amount: Amount }) {
+    return (
+        <div className="rounded-xl bg-card px-4 py-3 shadow-soft">
+            <div className="text-xs text-muted-foreground">{label}</div>
+            <div className="font-semibold tabular-nums">
+                {formatMoney(amount.total)}
+            </div>
+            <div className="text-xs text-muted-foreground">
+                {amount.count} venta(s)
+            </div>
+        </div>
     );
 }
 
@@ -298,6 +373,9 @@ export default function Dashboard({
     establishments?: { id: number; label: string }[];
     fiscal?: Fiscal;
 }) {
+    // Se actualiza solo (la caché del panel es de 60 s por defecto).
+    usePoll(60_000, { only: ['dashboard'] });
+
     if (data === null || filters === undefined) {
         return (
             <>
@@ -328,7 +406,11 @@ export default function Dashboard({
             { preserveScroll: true, preserveState: true, replace: true },
         );
 
-    const daily = data.daily.map((d) => ({ ...d, total: Number(d.total) }));
+    const daily = data.daily.map((d, i) => ({
+        ...d,
+        total: Number(d.total),
+        previous: Number(data.dailyPrevious[i]?.total ?? 0),
+    }));
     const docs = data.kpis.documents;
 
     return (
@@ -373,29 +455,25 @@ export default function Dashboard({
                     </div>
                     <div className="grid gap-1.5">
                         <Label htmlFor="f-from">Desde</Label>
-                        <Input
+                        <DatePicker
                             id="f-from"
-                            type="date"
                             className="w-40"
                             value={filters.desde}
                             max={filters.hasta}
-                            onChange={(e) =>
-                                e.target.value &&
-                                apply({ desde: e.target.value })
+                            onChange={(value) =>
+                                value && apply({ desde: value })
                             }
                         />
                     </div>
                     <div className="grid gap-1.5">
                         <Label htmlFor="f-to">Hasta</Label>
-                        <Input
+                        <DatePicker
                             id="f-to"
-                            type="date"
                             className="w-40"
                             value={filters.hasta}
                             min={filters.desde}
-                            onChange={(e) =>
-                                e.target.value &&
-                                apply({ hasta: e.target.value })
+                            onChange={(value) =>
+                                value && apply({ hasta: value })
                             }
                         />
                     </div>
@@ -449,37 +527,39 @@ export default function Dashboard({
                     </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-                    <StatTile
-                        title="Ventas de hoy"
-                        amount={data.kpis.today.total}
-                        hint={`${data.kpis.today.count} venta(s)`}
-                    />
-                    <StatTile
-                        title="Esta semana"
-                        amount={data.kpis.week.total}
-                        hint={`${data.kpis.week.count} venta(s)`}
-                    />
-                    <StatTile
-                        title="Este mes"
-                        amount={data.kpis.month.total}
-                        hint={`${data.kpis.month.count} venta(s)`}
-                    />
-                    <StatTile
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <KpiCard
                         title="Ventas del rango"
-                        amount={data.kpis.range.total}
+                        value={formatMoney(data.kpis.range.total)}
+                        current={Number(data.kpis.range.total)}
+                        previous={Number(data.kpis.previous.range.total)}
                         hint={`${data.kpis.range.count} venta(s)`}
                     />
-                    <StatTile
-                        title="Ingresos del rango"
-                        amount={data.kpis.income}
-                        hint="Pagos cobrados"
+                    <KpiCard
+                        title="Ingresos cobrados"
+                        value={formatMoney(data.kpis.income)}
+                        current={Number(data.kpis.income)}
+                        previous={Number(data.kpis.previous.income)}
+                        hint="Pagos confirmados"
                     />
-                    <StatTile
+                    <KpiCard
+                        title="Ticket promedio"
+                        value={formatMoney(avgTicket(data.kpis.range))}
+                        current={avgTicket(data.kpis.range)}
+                        previous={avgTicket(data.kpis.previous.range)}
+                        hint="Total ÷ número de ventas"
+                    />
+                    <KpiCard
                         title="Por cobrar"
-                        amount={data.kpis.receivable}
+                        value={formatMoney(data.kpis.receivable)}
                         hint="Saldo de ventas a crédito"
                     />
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                    <MiniStat label="Hoy" amount={data.kpis.today} />
+                    <MiniStat label="Esta semana" amount={data.kpis.week} />
+                    <MiniStat label="Este mes" amount={data.kpis.month} />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -516,6 +596,22 @@ export default function Dashboard({
                             Últimos {daily.length} días hasta{' '}
                             {shortDate(filters.hasta)}, sin ventas anuladas.
                         </CardDescription>
+                        <div className="flex items-center gap-4 pt-1 text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1.5">
+                                <span
+                                    className="h-0.5 w-4 rounded-full bg-chart-1"
+                                    aria-hidden
+                                />
+                                Este periodo
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                                <span
+                                    className="w-4 border-t-2 border-dashed border-muted-foreground/60"
+                                    aria-hidden
+                                />
+                                {daily.length} días anteriores
+                            </span>
+                        </div>
                     </CardHeader>
                     <CardContent>
                         <ChartContainer
@@ -527,6 +623,26 @@ export default function Dashboard({
                                 margin={{ left: 4, right: 12 }}
                                 accessibilityLayer
                             >
+                                <defs>
+                                    <linearGradient
+                                        id="ventas-relleno"
+                                        x1="0"
+                                        y1="0"
+                                        x2="0"
+                                        y2="1"
+                                    >
+                                        <stop
+                                            offset="0%"
+                                            stopColor="var(--color-total)"
+                                            stopOpacity={0.22}
+                                        />
+                                        <stop
+                                            offset="100%"
+                                            stopColor="var(--color-total)"
+                                            stopOpacity={0}
+                                        />
+                                    </linearGradient>
+                                </defs>
                                 <CartesianGrid vertical={false} />
                                 <XAxis
                                     dataKey="date"
@@ -565,12 +681,22 @@ export default function Dashboard({
                                     }
                                 />
                                 <Area
+                                    dataKey="previous"
+                                    name="previous"
+                                    type="monotone"
+                                    stroke="var(--color-previous)"
+                                    strokeWidth={1.5}
+                                    strokeDasharray="4 4"
+                                    fill="transparent"
+                                    activeDot={false}
+                                />
+                                <Area
                                     dataKey="total"
+                                    name="total"
                                     type="monotone"
                                     stroke="var(--color-total)"
                                     strokeWidth={2}
-                                    fill="var(--color-total)"
-                                    fillOpacity={0.15}
+                                    fill="url(#ventas-relleno)"
                                     activeDot={{ r: 4 }}
                                 />
                             </AreaChart>
@@ -578,16 +704,47 @@ export default function Dashboard({
                     </CardContent>
                 </Card>
 
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <RankedBars
+                <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+                    <DonutCard
+                        title="Ventas por tipo de comprobante"
+                        description="Factura, boleta o nota de venta, en el rango."
+                        data={data.byKind.map((r) => ({
+                            label: r.label,
+                            value: Number(r.total),
+                        }))}
+                    />
+                    <DonutCard
                         title="Ingresos por medio de pago"
                         description="Pagos cobrados en el rango."
-                        rows={data.byMethod}
+                        data={data.byMethod.map((r) => ({
+                            label: r.label,
+                            value: Number(r.total),
+                        }))}
                     />
-                    <RankedBars
-                        title="Ventas por tipo de comprobante"
-                        description="Factura, boleta o nota de venta."
-                        rows={data.byKind}
+                    <DonutCard
+                        title="Comprobantes en SUNAT"
+                        description="Aceptados en el rango; pendientes y con problemas, al día de hoy."
+                        money={false}
+                        emptyText="Aún no hay comprobantes."
+                        data={[
+                            {
+                                label: 'Aceptados',
+                                value:
+                                    docs.accepted_invoices +
+                                    docs.accepted_receipts,
+                                color: 'var(--success)',
+                            },
+                            {
+                                label: 'Pendientes',
+                                value: docs.pending,
+                                color: 'var(--warning)',
+                            },
+                            {
+                                label: 'Rechazados o con error',
+                                value: docs.rejected,
+                                color: 'var(--destructive)',
+                            },
+                        ]}
                     />
                     {data.byEstablishment.length > 1 && (
                         <RankedBars

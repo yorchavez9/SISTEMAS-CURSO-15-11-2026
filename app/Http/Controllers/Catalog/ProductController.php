@@ -71,7 +71,13 @@ class ProductController extends Controller
     public function store(SaveProductRequest $request): RedirectResponse
     {
         $product = $this->products->create($this->user($request), $request->toData(), $request->barcodes(), $request->prices());
-        $this->toast('Producto creado. Puedes agregarle imágenes.');
+        $image = $request->file('image');
+
+        if ($image instanceof UploadedFile) {
+            $this->products->addImage($product, $image);
+        }
+
+        $this->toast($image instanceof UploadedFile ? 'Producto creado con su imagen.' : 'Producto creado. Puedes agregarle imágenes.');
 
         return to_route('products.edit', $product->id);
     }

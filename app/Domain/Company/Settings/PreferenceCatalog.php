@@ -168,6 +168,11 @@ final class PreferenceCatalog
                 'label' => 'Enviar a SUNAT al crear (enviar_automatico)',
                 'help' => 'Si se desactiva, la API registra el comprobante y el envío se hace con el botón «Enviar a SUNAT».',
             ],
+            'billing_pos_send_mode_choice' => [
+                'group' => 'facturacion', 'type' => 'boolean', 'default' => true,
+                'label' => 'Elegir el envío a SUNAT al cobrar (POS)',
+                'help' => 'Boletas: individual, resumen diario o manual. Facturas: directo o manual. Por defecto se propone el envío automático configurado arriba.',
+            ],
             'boleta_send_mode' => [
                 'group' => 'facturacion', 'type' => 'select', 'column' => true, 'default' => 'individual',
                 'options' => ['individual' => 'Individual (cada boleta se envía)', 'resumen' => 'Resumen diario (solo_registro)'],

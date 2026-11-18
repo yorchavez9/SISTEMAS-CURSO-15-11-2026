@@ -87,6 +87,12 @@ class EstablishmentAccess
      */
     private function assignedIds(User $user): array
     {
+        // Con «Vender y abrir caja en todas las sucursales» (el Administrador
+        // lo tiene) la asignación no restringe: opera en cualquier sucursal.
+        if ($user->can('sales.all_branches')) {
+            return [];
+        }
+
         return array_values(DB::table('establishment_user')
             ->where('user_id', $user->id)
             ->whereIn('establishment_id', Establishment::query()->select('id'))

@@ -46,6 +46,7 @@ Route::middleware(['auth', 'verified', 'company', 'can:billing.view'])
         Route::get('{document}/notas/{kind}', [NoteController::class, 'create'])->whereNumber('document')->whereIn('kind', ['credito', 'debito'])->name('notes.create');
         Route::post('{document}/notas/{kind}', [NoteController::class, 'store'])->whereNumber('document')->whereIn('kind', ['credito', 'debito'])->middleware('throttle:30,1')->name('notes.store');
         Route::post('{document}/devolucion', [NoteController::class, 'refund'])->whereNumber('document')->name('notes.refund');
+        Route::get('{document}/estado', [ElectronicDocumentController::class, 'status'])->whereNumber('document')->middleware('throttle:60,1')->name('status');
         Route::get('{document}/archivos/{kind}', [ElectronicDocumentController::class, 'download'])->whereNumber('document')->middleware('throttle:60,1')->name('download');
     });
 

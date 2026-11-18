@@ -13,12 +13,14 @@ return [
     'default_base_url' => env('SUNAT_API_DEFAULT_URL', 'https://sunat.kodevo.es/api/v1'),
 
     /*
-    | Hosts permitidos para la URL base (protección SSRF, docs/analisis/11 §1).
-    | Una empresa no puede apuntar el sistema a un host fuera de esta lista.
+    | La URL base es libre por empresa (cualquier HTTPS público); nunca se
+    | acepta la red interna (protección SSRF, docs/analisis/11 §1).
+    | Opcional: lista de hosts separada por comas para restringir aún más.
+    | Vacío = cualquier host público.
     */
     'allowed_hosts' => array_values(array_filter(array_map(
         'trim',
-        explode(',', (string) env('SUNAT_API_ALLOWED_HOSTS', 'sunat.kodevo.es')),
+        explode(',', (string) env('SUNAT_API_ALLOWED_HOSTS', '')),
     ))),
 
     'timeouts' => [

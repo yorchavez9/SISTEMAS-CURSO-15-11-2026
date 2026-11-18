@@ -5,6 +5,7 @@ namespace Tests;
 use App\Domain\Company\Models\Company;
 use App\Domain\Company\Support\CompanyContext;
 use App\Domain\Security\SystemRole;
+use App\Integrations\SunatApi\AllowedBaseUrls;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -28,6 +29,8 @@ abstract class TestCase extends BaseTestCase
 
         // La emisión en tiempo real espera entre consultas: en pruebas, sin dormir.
         Sleep::fake();
+        // Sin DNS real: los hosts de prueba resuelven a una IP pública.
+        AllowedBaseUrls::resolveUsing(fn (string $host): array => ['93.184.216.34']);
     }
 
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void

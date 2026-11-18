@@ -218,7 +218,13 @@ export default function DocumentShow({
     };
 }) {
     const [pdfFormat, setPdfFormat] = useState(pdfFormats[0]?.value ?? 'a4');
-    const [voiding, setVoiding] = useState(false);
+    const [voiding, setVoiding] = useState(
+        () =>
+            typeof window !== 'undefined' &&
+            window.location.hash === '#anular' &&
+            voidPlan !== null &&
+            voidPlan.route !== 'no_disponible',
+    );
     const [refundMethod, setRefundMethod] = useState(
         paymentMethods[0] ? String(paymentMethods[0].id) : '',
     );
@@ -553,7 +559,7 @@ export default function DocumentShow({
                     </CardContent>
                 </Card>
 
-                <div className="overflow-x-auto rounded-lg border">
+                <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                     <Table>
                         <TableHeader>
                             <TableRow>

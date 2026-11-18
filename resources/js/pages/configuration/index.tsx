@@ -57,7 +57,7 @@ export default function ConfigurationIndex({
                                 aria-label="Progreso de configuración"
                             />
                         </div>
-                        <ol className="divide-y rounded-lg border">
+                        <ol className="divide-y divide-border/60 rounded-xl bg-card shadow-soft">
                             {steps.map((step) => (
                                 <li
                                     key={step.key}

@@ -151,7 +151,7 @@ export function RoleSheet({
                                                 </label>
                                             )}
                                         </legend>
-                                        <div className="grid gap-1.5 rounded-md border p-3">
+                                        <div className="grid gap-1.5 rounded-lg bg-muted/40 p-3">
                                             {group.permissions.map(
                                                 (permission) => (
                                                     <label

@@ -22,9 +22,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import type { SendMode } from '@/types/sales';
 import { formatMoney } from '@/lib/money';
 import { centsToString, toScaled } from '@/lib/sale-calculator';
 import type { PosPaymentMethod } from '@/types';
+import { DatePicker } from '@/components/shared/date-picker';
 
 export type PaymentRow = {
     key: number;
@@ -45,6 +47,43 @@ export type PaymentSubmit = {
         reference: string | null;
     }[];
     installments: { due_date: string; amount: string }[];
+    send_mode: SendMode | null;
+};
+
+/** Opciones de envío a SUNAT por tipo (como la colección: enviar_automatico, solo_registro). */
+const SEND_MODES: Record<
+    string,
+    { value: SendMode; label: string; hint: string }[]
+> = {
+    boleta: [
+        {
+            value: 'automatico',
+            label: 'Envío individual',
+            hint: 'Se envía a SUNAT al instante.',
+        },
+        {
+            value: 'resumen',
+            label: 'Resumen diario',
+            hint: 'Se registra y va a SUNAT con el resumen del día.',
+        },
+        {
+            value: 'manual',
+            label: 'Envío manual',
+            hint: 'Se registra listo para enviar; lo envías después desde Comprobantes.',
+        },
+    ],
+    factura: [
+        {
+            value: 'automatico',
+            label: 'Envío directo',
+            hint: 'Se envía a SUNAT al instante.',
+        },
+        {
+            value: 'manual',
+            label: 'Envío manual',
+            hint: 'Se registra listo para enviar; lo envías después desde Comprobantes.',
+        },
+    ],
 };
 
 let nextKey = 1;
@@ -85,6 +124,9 @@ export function PaymentDialog({
     errors,
     onSubmit,
     onClose,
+    documentKind,
+    sendModeChoice,
+    defaultSendMode,
 }: {
     total: string;
     methods: PosPaymentMethod[];
@@ -99,9 +141,19 @@ export function PaymentDialog({
     errors: Record<string, string>;
     onSubmit: (data: PaymentSubmit) => void;
     onClose: () => void;
+    /** factura | boleta | nota_venta */
+    documentKind: string;
+    sendModeChoice: boolean;
+    defaultSendMode: SendMode | null;
 }) {
     const cash = methods.find((m) => m.gives_change) ?? methods[0];
     const totalCents = toScaled(total, 2);
+    const sendModes = sendModeChoice ? (SEND_MODES[documentKind] ?? []) : [];
+    const [sendMode, setSendMode] = useState<SendMode | null>(
+        sendModes.some((m) => m.value === defaultSendMode)
+            ? defaultSendMode
+            : (sendModes[0]?.value ?? null),
+    );
     const [condition, setCondition] = useState<'contado' | 'credito'>(
         canCollect || !allowCredit ? 'contado' : 'credito',
     );
@@ -280,6 +332,7 @@ export function PaymentDialog({
                           amount: q.amount,
                       }))
                     : [],
+            send_mode: sendModes.length > 0 ? sendMode : null,
         });
     };
 
@@ -316,6 +369,37 @@ export function PaymentDialog({
                         )}
                     </ToggleGroup>
 
+                    {sendModes.length > 0 && (
+                        <div className="space-y-2">
+                            <Label>Envío a SUNAT</Label>
+                            <ToggleGroup
+                                type="single"
+                                variant="outline"
+                                value={sendMode ?? ''}
+                                onValueChange={(value) =>
+                                    value && setSendMode(value as SendMode)
+                                }
+                                className="w-full"
+                            >
+                                {sendModes.map((mode) => (
+                                    <ToggleGroupItem
+                                        key={mode.value}
+                                        value={mode.value}
+                                        className="flex-1"
+                                    >
+                                        {mode.label}
+                                    </ToggleGroupItem>
+                                ))}
+                            </ToggleGroup>
+                            <p className="text-xs text-muted-foreground">
+                                {
+                                    sendModes.find((m) => m.value === sendMode)
+                                        ?.hint
+                                }
+                            </p>
+                        </div>
+                    )}
+
                     <div className="space-y-3">
                         {condition === 'credito' && (
                             <Label className="text-muted-foreground">
@@ -328,7 +412,7 @@ export function PaymentDialog({
                             return (
                                 <div
                                     key={row.key}
-                                    className="grid gap-2 rounded-md border p-3 sm:grid-cols-[1fr_8rem_8rem_auto] sm:items-end"
+                                    className="grid gap-2 rounded-lg bg-muted/40 p-3 sm:grid-cols-[1fr_8rem_8rem_auto] sm:items-end"
                                 >
                                     <div className="grid gap-1.5">
                                         <Label
@@ -486,7 +570,7 @@ export function PaymentDialog({
                     </div>
 
                     {condition === 'credito' && (
-                        <div className="space-y-3 rounded-md border p-3">
+                        <div className="space-y-3 rounded-lg bg-muted/40 p-3">
                             <div className="flex flex-wrap items-end gap-3">
                                 <div className="grid gap-1.5">
                                     <Label
@@ -551,19 +635,16 @@ export function PaymentDialog({
                                     <span className="text-muted-foreground">
                                         N.º {index + 1}
                                     </span>
-                                    <Input
-                                        type="date"
+                                    <DatePicker
                                         aria-label={`Vencimiento de la cuota ${index + 1}`}
                                         value={q.due_date}
-                                        onChange={(e) =>
+                                        onChange={(value) =>
                                             setInstallments((rows) =>
                                                 rows.map((r) =>
                                                     r.key === q.key
                                                         ? {
                                                               ...r,
-                                                              due_date:
-                                                                  e.target
-                                                                      .value,
+                                                              due_date: value,
                                                           }
                                                         : r,
                                                 ),

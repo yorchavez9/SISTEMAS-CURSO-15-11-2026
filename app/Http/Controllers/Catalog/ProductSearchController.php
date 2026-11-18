@@ -30,7 +30,7 @@ class ProductSearchController extends Controller
         $like = '%'.addcslashes($term, '%_\\').'%';
 
         $products = Product::query()
-            ->with('unit:id,sunat_code')
+            ->with(['unit:id,sunat_code', 'images' => fn ($q) => $q->where('is_primary', true)])
             ->where('is_active', true)
             ->when($request->boolean('stock_only'), fn (Builder $q) => $q->where('tracks_stock', true))
             ->where(fn (Builder $q) => $q
@@ -66,6 +66,8 @@ class ProductSearchController extends Controller
             'icbper' => $p->icbper_applies,
             'tracks_stock' => $p->tracks_stock,
             'stock' => $stocks->get($p->id),
+            // Imagen principal (opcional).
+            'image' => $p->images->first()?->url(),
         ])->values()]);
     }
 }

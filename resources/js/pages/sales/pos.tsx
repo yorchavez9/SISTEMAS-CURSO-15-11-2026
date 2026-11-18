@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CustomerPicker } from '@/components/sales/customer-picker';
+import { SaleReceiptDialog } from '@/components/sales/sale-receipt-dialog';
 import { Kbd } from '@/components/sales/kbd';
 import { PaymentDialog } from '@/components/sales/payment-dialog';
 import type { PaymentSubmit } from '@/components/sales/payment-dialog';
@@ -50,6 +51,7 @@ import type {
     PosSettings,
     SaleFlash,
 } from '@/types';
+import { ProductThumb } from '@/components/shared/product-thumb';
 
 type CartLine = {
     key: number;
@@ -358,7 +360,7 @@ export default function Pos({
                             priceListId={priceListId}
                         />
 
-                        <Card className="flex-1 gap-0 py-0">
+                        <Card className="@container flex-1 gap-0 py-0">
                             {lines.length === 0 ? (
                                 <EmptyState
                                     icon={ShoppingCart}
@@ -366,7 +368,7 @@ export default function Pos({
                                     description="Busca un producto o escanea su código de barras."
                                 />
                             ) : (
-                                <div className="divide-y">
+                                <div className="divide-y divide-border/60">
                                     {lines.map((line, index) => {
                                         const calcLine = calc.lines[index];
                                         const overStock =
@@ -378,97 +380,116 @@ export default function Pos({
                                         return (
                                             <div
                                                 key={line.key}
-                                                className="grid gap-3 p-3 sm:grid-cols-[1fr_auto_7rem_7rem_6.5rem_auto] sm:items-center"
+                                                className="grid grid-cols-2 items-end gap-x-3 gap-y-2 p-3 @md:grid-cols-4 @3xl:grid-cols-[minmax(8rem,1fr)_auto_7rem_7rem_6.5rem_auto] @3xl:items-center"
                                             >
-                                                <div className="min-w-0">
-                                                    <div className="truncate font-medium">
-                                                        {line.product.name}
-                                                    </div>
-                                                    <div className="text-xs text-muted-foreground">
-                                                        <span className="font-mono">
-                                                            {line.product.code}
-                                                        </span>{' '}
-                                                        · {line.product.unit}
-                                                        {line.product
-                                                            .igv_affectation !==
-                                                            '10' &&
-                                                            ` · Afect. ${line.product.igv_affectation}`}
-                                                        {line.product.icbper &&
-                                                            ' · ICBPER'}
-                                                    </div>
-                                                    {overStock && (
-                                                        <div className="mt-1 flex items-center gap-1 text-xs text-destructive">
-                                                            <AlertTriangle className="size-3" />
-                                                            Stock disponible:{' '}
-                                                            {formatQuantity(
-                                                                line.product
-                                                                    .stock,
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                <div className="flex items-center gap-1">
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="icon"
-                                                        className="size-8"
-                                                        aria-label="Restar uno"
-                                                        onClick={() =>
-                                                            updateLine(
-                                                                line.key,
-                                                                {
-                                                                    quantity:
-                                                                        stepQuantity(
-                                                                            line.quantity,
-                                                                            -1,
-                                                                        ),
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        <Minus />
-                                                    </Button>
-                                                    <Input
-                                                        aria-label={`Cantidad de ${line.product.name}`}
-                                                        inputMode="decimal"
-                                                        value={line.quantity}
-                                                        onChange={(e) =>
-                                                            updateLine(
-                                                                line.key,
-                                                                {
-                                                                    quantity:
-                                                                        e.target
-                                                                            .value,
-                                                                },
-                                                            )
-                                                        }
-                                                        className="h-8 w-16 text-center tabular-nums"
+                                                <div className="flex min-w-0 items-center gap-3 self-center @md:col-span-3 @3xl:col-span-1">
+                                                    <ProductThumb
+                                                        src={line.product.image}
                                                     />
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="icon"
-                                                        className="size-8"
-                                                        aria-label="Sumar uno"
-                                                        onClick={() =>
-                                                            updateLine(
-                                                                line.key,
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="truncate font-medium">
+                                                            {line.product.name}
+                                                        </div>
+                                                        <div className="text-xs text-muted-foreground">
+                                                            <span className="font-mono">
                                                                 {
-                                                                    quantity:
-                                                                        stepQuantity(
-                                                                            line.quantity,
-                                                                            1,
-                                                                        ),
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        <Plus />
-                                                    </Button>
+                                                                    line.product
+                                                                        .code
+                                                                }
+                                                            </span>{' '}
+                                                            ·{' '}
+                                                            {line.product.unit}
+                                                            {line.product
+                                                                .igv_affectation !==
+                                                                '10' &&
+                                                                ` · Afect. ${line.product.igv_affectation}`}
+                                                            {line.product
+                                                                .icbper &&
+                                                                ' · ICBPER'}
+                                                        </div>
+                                                        {overStock && (
+                                                            <div className="mt-1 flex items-center gap-1 text-xs text-destructive">
+                                                                <AlertTriangle className="size-3" />
+                                                                Stock
+                                                                disponible:{' '}
+                                                                {formatQuantity(
+                                                                    line.product
+                                                                        .stock,
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </div>
                                                 <div className="grid gap-0.5">
-                                                    <span className="text-[11px] text-muted-foreground sm:hidden">
+                                                    <span className="text-[11px] text-muted-foreground @3xl:hidden">
+                                                        Cantidad
+                                                    </span>
+                                                    <div className="flex items-center gap-1">
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="icon"
+                                                            className="size-8 shrink-0"
+                                                            aria-label="Restar uno"
+                                                            onClick={() =>
+                                                                updateLine(
+                                                                    line.key,
+                                                                    {
+                                                                        quantity:
+                                                                            stepQuantity(
+                                                                                line.quantity,
+                                                                                -1,
+                                                                            ),
+                                                                    },
+                                                                )
+                                                            }
+                                                        >
+                                                            <Minus />
+                                                        </Button>
+                                                        <Input
+                                                            aria-label={`Cantidad de ${line.product.name}`}
+                                                            inputMode="decimal"
+                                                            value={
+                                                                line.quantity
+                                                            }
+                                                            onChange={(e) =>
+                                                                updateLine(
+                                                                    line.key,
+                                                                    {
+                                                                        quantity:
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                    },
+                                                                )
+                                                            }
+                                                            className="h-8 w-14 min-w-0 px-1 text-center tabular-nums"
+                                                        />
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="icon"
+                                                            className="size-8 shrink-0"
+                                                            aria-label="Sumar uno"
+                                                            onClick={() =>
+                                                                updateLine(
+                                                                    line.key,
+                                                                    {
+                                                                        quantity:
+                                                                            stepQuantity(
+                                                                                line.quantity,
+                                                                                1,
+                                                                            ),
+                                                                    },
+                                                                )
+                                                            }
+                                                        >
+                                                            <Plus />
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                                <div className="grid gap-0.5">
+                                                    <span className="text-[11px] text-muted-foreground @3xl:hidden">
                                                         Precio
                                                     </span>
                                                     {can.override_price ? (
@@ -500,7 +521,7 @@ export default function Pos({
                                                     )}
                                                 </div>
                                                 <div className="grid gap-0.5">
-                                                    <span className="text-[11px] text-muted-foreground sm:hidden">
+                                                    <span className="text-[11px] text-muted-foreground @3xl:hidden">
                                                         Descuento
                                                     </span>
                                                     <Input
@@ -521,15 +542,21 @@ export default function Pos({
                                                         className="h-8 text-right tabular-nums"
                                                     />
                                                 </div>
-                                                <div className="text-right font-medium tabular-nums">
-                                                    {formatMoney(
-                                                        calcLine?.total,
-                                                    )}
+                                                <div className="grid gap-0.5 text-right">
+                                                    <span className="text-[11px] text-muted-foreground @3xl:hidden">
+                                                        Total
+                                                    </span>
+                                                    <span className="flex h-8 items-center justify-end font-medium tabular-nums">
+                                                        {formatMoney(
+                                                            calcLine?.total,
+                                                        )}
+                                                    </span>
                                                 </div>
                                                 <Button
                                                     type="button"
                                                     variant="ghost"
                                                     size="icon"
+                                                    className="col-start-2 row-start-1 self-start justify-self-end @md:col-start-4 @3xl:col-start-auto @3xl:row-start-auto @3xl:self-center"
                                                     aria-label={`Quitar ${line.product.name}`}
                                                     onClick={() =>
                                                         setLines((current) =>
@@ -767,10 +794,28 @@ export default function Pos({
                     errors={errors}
                     onSubmit={submit}
                     onClose={() => setPaying(false)}
+                    documentKind={kind}
+                    sendModeChoice={settings.send_mode_choice}
+                    defaultSendMode={
+                        kind === 'factura' || kind === 'boleta'
+                            ? settings.default_send_mode[kind]
+                            : null
+                    }
                 />
             )}
 
-            {lastSale && (
+            {lastSale?.document && (
+                <SaleReceiptDialog
+                    sale={lastSale}
+                    document={lastSale.document}
+                    onNewSale={() => {
+                        setLastSale(null);
+                        searchRef.current?.focus();
+                    }}
+                />
+            )}
+
+            {lastSale && !lastSale.document && (
                 <Dialog
                     open
                     onOpenChange={(open) => !open && setLastSale(null)}
@@ -782,9 +827,8 @@ export default function Pos({
                                 Venta {lastSale.code} registrada
                             </DialogTitle>
                             <DialogDescription>
-                                {lastSale.document_kind}: el comprobante
-                                electrónico se emite en segundo plano. Su estado
-                                se ve en Comprobantes.
+                                {lastSale.document_kind}: venta registrada sin
+                                comprobante electrónico.
                             </DialogDescription>
                         </DialogHeader>
                         <dl className="grid grid-cols-2 gap-3 rounded-md bg-muted/50 p-4 text-center">

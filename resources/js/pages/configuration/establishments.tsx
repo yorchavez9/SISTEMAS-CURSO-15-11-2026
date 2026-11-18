@@ -259,7 +259,7 @@ export default function EstablishmentsPage({
                         description="Sincroniza las sucursales de la API o registra una nueva."
                     />
                 ) : (
-                    <div className="overflow-hidden rounded-lg border">
+                    <div className="overflow-hidden rounded-xl bg-card shadow-soft">
                         <Table>
                             <TableHeader>
                                 <TableRow>

@@ -255,7 +255,7 @@ export default function CorrectDocument({
                         {doc.items.map((item, index) => (
                             <div
                                 key={item.id}
-                                className="grid gap-2 rounded-md border p-3 md:grid-cols-[1fr_6rem_9rem_9rem] md:items-end"
+                                className="grid gap-2 rounded-lg bg-muted/40 p-3 md:grid-cols-[1fr_6rem_9rem_9rem] md:items-end"
                             >
                                 <div className="grid gap-1.5">
                                     <Label className="text-xs">

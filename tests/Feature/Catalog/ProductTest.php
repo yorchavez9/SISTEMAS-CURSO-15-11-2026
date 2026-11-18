@@ -150,6 +150,41 @@ class ProductTest extends TestCase
         Storage::disk('public')->assertMissing($image->path);
     }
 
+    public function test_image_is_optional_when_creating_and_shows_in_pos_search()
+    {
+        Storage::fake('public');
+
+        // Sin imagen: se crea igual.
+        $this->actingAs($this->admin)->post(route('products.store'), $this->payload())->assertSessionHasNoErrors();
+
+        // Con imagen: queda como principal y la búsqueda del POS la devuelve.
+        $this->actingAs($this->admin)
+            ->post(route('products.store'), $this->payload(['code' => 'PROD-002', 'barcodes' => [], 'image' => UploadedFile::fake()->image('p.png', 300, 300)]))
+            ->assertSessionHasNoErrors();
+        // Archivo que no es imagen: rechazado antes de crear el producto.
+        $this->actingAs($this->admin)
+            ->post(route('products.store'), $this->payload(['code' => 'PROD-003', 'barcodes' => [], 'image' => UploadedFile::fake()->create('x.exe', 10)]))
+            ->assertSessionHasErrors('image');
+
+        [$plain, $withImage] = $this->inContext(fn () => [
+            Product::query()->where('code', 'PROD-001')->firstOrFail(),
+            Product::query()->where('code', 'PROD-002')->firstOrFail(),
+        ]);
+        $this->assertSame(0, $this->inContext(fn () => $plain->images()->count()));
+        $image = $this->inContext(fn () => $withImage->images()->firstOrFail());
+        $this->assertTrue($image->is_primary);
+        Storage::disk('public')->assertExists($image->path);
+        $this->assertFalse($this->inContext(fn () => Product::query()->where('code', 'PROD-003')->exists()));
+
+        $results = $this->actingAs($this->admin)
+            ->getJson(route('catalog.products.search', ['q' => 'PROD']))
+            ->assertOk()
+            ->json('results');
+        $byCode = collect($results)->keyBy('code');
+        $this->assertNull($byCode['PROD-001']['image']);
+        $this->assertStringContainsString($image->path, (string) $byCode['PROD-002']['image']);
+    }
+
     public function test_seller_can_view_but_not_manage_products()
     {
         $seller = $this->companyUser(SystemRole::Seller, $this->company);

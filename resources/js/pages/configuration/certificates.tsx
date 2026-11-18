@@ -29,6 +29,7 @@ import {
 import { formatDateTime } from '@/lib/dates';
 import configuration from '@/routes/configuration';
 import type { CertificateRow } from '@/types';
+import { DatePicker } from '@/components/shared/date-picker';
 
 export default function CertificatesPage({
     certificates,
@@ -121,15 +122,12 @@ export default function CertificatesPage({
                                             (opcional)
                                         </span>
                                     </Label>
-                                    <Input
+                                    <DatePicker
+                                        clearable
                                         id="valid_until"
-                                        type="date"
                                         value={form.data.valid_until}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'valid_until',
-                                                e.target.value,
-                                            )
+                                        onChange={(value) =>
+                                            form.setData('valid_until', value)
                                         }
                                     />
                                     <InputError

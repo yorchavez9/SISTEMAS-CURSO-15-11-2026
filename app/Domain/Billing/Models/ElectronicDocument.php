@@ -5,8 +5,11 @@ namespace App\Domain\Billing\Models;
 use App\Domain\Billing\Enums\ElectronicDocumentType;
 use App\Domain\Billing\Enums\ElectronicStatus;
 use App\Domain\Company\Concerns\BelongsToCompany;
+use App\Domain\Company\Models\ApiIntegration;
 use App\Domain\Company\Models\Establishment;
+use App\Domain\Company\Support\CompanyContext;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -54,6 +57,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property array<string, mixed>|null $api_totals
  * @property bool $totals_mismatch
  * @property int|null $api_id
+ * @property string|null $api_host
  * @property string $idempotency_key
  * @property string|null $payload_hash
  * @property int $revision
@@ -76,6 +80,41 @@ class ElectronicDocument extends Model
     use BelongsToCompany;
 
     protected $guarded = ['id', 'company_id'];
+
+    protected static function booted(): void
+    {
+        // Cuenta/servidor de la API en que se emite (el api_id solo vale ahí).
+        static::creating(function (self $document): void {
+            if ($document->api_host === null) {
+                $document->api_host = ApiIntegration::hostFor((int) $document->company_id);
+            }
+        });
+    }
+
+    /**
+     * Solo los comprobantes de la cuenta de la API conectada ahora
+     * (más los que aún no tienen cuenta, p. ej. sin integración).
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeCurrentAccount(Builder $query): void
+    {
+        $companyId = app(CompanyContext::class)->id();
+        $host = $companyId !== null ? ApiIntegration::hostFor($companyId) : null;
+
+        $query->where(fn (Builder $q) => $q
+            ->whereNull('electronic_documents.api_host')
+            ->when($host !== null, fn (Builder $q) => $q->orWhere('electronic_documents.api_host', $host)));
+    }
+
+    /**
+     * ¿Se emitió en otra cuenta/servidor de la API distinta a la conectada?
+     */
+    public function fromAnotherAccount(): bool
+    {
+        return $this->api_host !== null
+            && $this->api_host !== ApiIntegration::hostFor((int) $this->company_id);
+    }
 
     protected function casts(): array
     {

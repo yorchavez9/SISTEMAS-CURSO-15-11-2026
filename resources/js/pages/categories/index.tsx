@@ -221,7 +221,7 @@ export default function CategoriesIndex({
                         description="Por ejemplo: Tecnología › Laptops."
                     />
                 ) : (
-                    <div className="overflow-hidden rounded-lg border">
+                    <div className="overflow-hidden rounded-xl bg-card shadow-soft">
                         <Table>
                             <TableHeader>
                                 <TableRow>

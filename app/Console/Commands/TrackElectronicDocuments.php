@@ -51,6 +51,13 @@ class TrackElectronicDocuments extends Command
                         continue;
                     }
 
+                    // Emitido con otra cuenta de la API: su ID no existe aquí.
+                    if ($document->fromAnotherAccount()) {
+                        $document->forceFill(['next_check_at' => null])->save();
+
+                        continue;
+                    }
+
                     try {
                         if ($document->status === ElectronicStatus::Uncertain) {
                             if ($document->api_id === null && $preferences->string('billing_idempotency_header', $company->id) !== '') {

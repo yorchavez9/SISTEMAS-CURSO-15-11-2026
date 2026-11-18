@@ -327,7 +327,7 @@ export default function NoteCreate({
                     </CardHeader>
                     <CardContent className="space-y-3">
                         {mode !== 'amount' && (
-                            <div className="overflow-x-auto rounded-md border">
+                            <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
@@ -671,7 +671,7 @@ export default function NoteCreate({
                     </CardContent>
                 </Card>
 
-                <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div className="text-sm text-muted-foreground">
                             Total de la nota

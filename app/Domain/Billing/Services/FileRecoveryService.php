@@ -97,7 +97,10 @@ class FileRecoveryService
         $file = DocumentFile::query()->where('electronic_document_id', $document->id)->where('kind', $fileKind)->first();
 
         // Último recurso para el CDR: el archivado en SUNAT.
-        if ($fileKind === 'cdr' && $this->problem($file) !== null && $document->number !== null) {
+        // Solo si SUNAT respondió alguna vez: si no, no existe CDR que pedir.
+        $answered = $document->accepted_at !== null
+            || in_array($document->status, [ElectronicStatus::Accepted, ElectronicStatus::Rejected, ElectronicStatus::Voided], true);
+        if ($fileKind === 'cdr' && $this->problem($file) !== null && $document->number !== null && $answered) {
             try {
                 $file = $this->verification->recoverCdr($document, $user);
             } catch (ValidationException) {

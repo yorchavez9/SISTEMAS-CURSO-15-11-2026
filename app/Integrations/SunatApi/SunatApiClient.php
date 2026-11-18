@@ -187,6 +187,7 @@ class SunatApiClient
     private function request(bool $authenticated): PendingRequest
     {
         $request = Http::acceptJson()
+            ->withoutRedirecting()
             ->connectTimeout((int) config('sunat_api.timeouts.connect', 5))
             ->timeout((int) config('sunat_api.timeouts.request', 30));
 

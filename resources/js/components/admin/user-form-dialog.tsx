@@ -189,7 +189,7 @@ export function UserFormDialog({
                             {roles.map((role) => (
                                 <label
                                     key={role}
-                                    className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+                                    className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm"
                                 >
                                     <Checkbox
                                         checked={form.data.roles.includes(role)}
@@ -217,7 +217,7 @@ export function UserFormDialog({
                                 {establishments.map((e) => (
                                     <label
                                         key={e.id}
-                                        className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+                                        className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm"
                                     >
                                         <Checkbox
                                             checked={form.data.establishments.includes(
@@ -248,7 +248,7 @@ export function UserFormDialog({
                     )}
 
                     {editing && (
-                        <div className="flex items-center justify-between rounded-md border px-3 py-2">
+                        <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
                             <div>
                                 <Label htmlFor="user-active">
                                     Acceso a la empresa

@@ -76,6 +76,7 @@ class ConfirmSaleAction
      *     items: list<array{product_id: int, quantity: string, unit_price: string|null, discount: string|null}>,
      *     payments: list<array{payment_method_id: int, amount: string, received_amount: string|null, reference: string|null}>,
      *     installments: list<array{due_date: string, amount: string}>,
+     *     send_mode?: string|null,
      * }  $data
      */
     public function execute(User $user, array $data): Sale
@@ -90,6 +91,12 @@ class ConfirmSaleAction
 
         if (! in_array($data['document_kind']->value, $this->preferences->list('sales_enabled_document_kinds'), true)) {
             throw ValidationException::withMessages(['document_kind' => "La empresa no tiene habilitada la emisión de {$data['document_kind']->label()} en el POS."]);
+        }
+
+        // Envío a SUNAT elegido al cobrar (si la empresa lo permite).
+        $sendMode = $this->preferences->boolean('billing_pos_send_mode_choice') ? ($data['send_mode'] ?? null) : null;
+        if ($sendMode === 'resumen' && $data['document_kind'] !== DocumentKind::Receipt) {
+            throw ValidationException::withMessages(['send_mode' => 'El resumen diario solo aplica a boletas.']);
         }
 
         $customer = Customer::query()->where('is_active', true)->find($data['customer_id'])
@@ -119,7 +126,7 @@ class ConfirmSaleAction
         $installments = $this->validateInstallments($data, $customer, $total, $paid);
 
         try {
-            return DB::transaction(function () use ($user, $data, $customer, $calc, $lines, $payments, $paid, $installments, $total, $settings): Sale {
+            return DB::transaction(function () use ($user, $data, $customer, $calc, $lines, $payments, $paid, $installments, $total, $settings, $sendMode): Sale {
                 $session = null;
 
                 if ($payments !== []) {
@@ -201,7 +208,7 @@ class ConfirmSaleAction
                 $this->moveStock($sale, $warehouse, $calc, $lines['products'], $user);
 
                 // Factura o boleta: el comprobante nace «por emitir» en la misma transacción.
-                $document = $this->documents->fromSale($sale, $user);
+                $document = $this->documents->fromSale($sale, $user, $sendMode);
 
                 if ($document !== null && $this->preferences->boolean('billing_enabled')) {
                     IssueDispatcher::issue($document);

@@ -6,6 +6,7 @@ use App\Domain\Billing\Enums\ElectronicDocumentType;
 use App\Domain\Billing\Enums\ElectronicStatus;
 use App\Domain\Billing\Models\ElectronicDocument;
 use App\Domain\Catalog\Enums\IgvAffectation;
+use App\Domain\Company\Models\CompanySetting;
 use App\Domain\Company\Models\Establishment;
 use App\Domain\Company\Support\CompanyContext;
 use App\Domain\Customers\Models\Customer;
@@ -29,7 +30,23 @@ class ElectronicDocumentFactory
         private readonly DocumentLogger $logger,
     ) {}
 
-    public function fromSale(Sale $sale, ?User $user = null): ?ElectronicDocument
+    /**
+     * Modo de envío por defecto de la empresa para un tipo: boletas por
+     * resumen si así se configuró; si no, automático o manual.
+     */
+    public static function defaultSendMode(ElectronicDocumentType $type, CompanySetting $settings): string
+    {
+        return match (true) {
+            $type === ElectronicDocumentType::Receipt && $settings->boleta_send_mode === 'resumen' => 'resumen',
+            (bool) $settings->auto_send => 'automatico',
+            default => 'manual',
+        };
+    }
+
+    /**
+     * @param  string|null  $sendMode  elegido al cobrar (automatico|manual|resumen); null = el de la empresa
+     */
+    public function fromSale(Sale $sale, ?User $user = null, ?string $sendMode = null): ?ElectronicDocument
     {
         $type = ElectronicDocumentType::fromSaleKind($sale->document_kind);
 
@@ -44,11 +61,10 @@ class ElectronicDocumentFactory
         $items = $sale->items()->get();
         $allExport = $items->every(fn (SaleItem $i) => $i->igv_affectation === IgvAffectation::Export->value);
 
-        $sendMode = match (true) {
-            $type === ElectronicDocumentType::Receipt && $settings->boleta_send_mode === 'resumen' => 'resumen',
-            $settings->auto_send => 'automatico',
-            default => 'manual',
-        };
+        // El resumen diario solo existe para boletas.
+        if ($sendMode === null || ($sendMode === 'resumen' && $type !== ElectronicDocumentType::Receipt)) {
+            $sendMode = self::defaultSendMode($type, $settings);
+        }
 
         $document = ElectronicDocument::create([
             'uuid' => (string) Str::uuid(),

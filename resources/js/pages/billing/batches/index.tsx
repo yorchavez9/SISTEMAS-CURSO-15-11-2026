@@ -144,7 +144,7 @@ export default function BatchesIndex({
                             {pendingSummaryDates.map((p) => (
                                 <div
                                     key={p.date}
-                                    className="flex items-center gap-3 rounded-md border px-3 py-2 text-sm"
+                                    className="flex items-center gap-3 rounded-lg bg-muted/40 px-3 py-2 text-sm"
                                 >
                                     <span>
                                         {dmy(p.date)} · {p.count} boleta(s)

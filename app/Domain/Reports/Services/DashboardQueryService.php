@@ -63,21 +63,36 @@ class DashboardQueryService
         $start = $from->startOfDay();
         $end = $to->endOfDay();
 
+        // Periodo anterior del mismo largo, justo antes del rango.
+        $days = (int) $start->diffInDays($end->startOfDay()) + 1;
+        $previousEnd = $start->subDay()->endOfDay();
+        $previousStart = $previousEnd->subDays($days - 1)->startOfDay();
+        $income = fn (CarbonImmutable $a, CarbonImmutable $b) => $this->money(Payment::query()
+            ->where('status', 'confirmado')
+            ->whereBetween('paid_at', [$a, $b])
+            ->when($establishmentId !== null, fn (Builder $q) => $q->whereHas('sale', fn (Builder $s) => $this->scopeSales($s, $establishmentId)))
+            ->sum('amount'));
+
         return [
             'kpis' => [
                 'today' => $this->salesTotal($establishmentId, $today->startOfDay(), $today->endOfDay()),
                 'week' => $this->salesTotal($establishmentId, $today->startOfWeek(), $today->endOfDay()),
                 'month' => $this->salesTotal($establishmentId, $today->startOfMonth(), $today->endOfDay()),
                 'range' => $this->salesTotal($establishmentId, $start, $end),
-                'income' => $this->money(Payment::query()
-                    ->where('status', 'confirmado')
-                    ->whereBetween('paid_at', [$start, $end])
-                    ->when($establishmentId !== null, fn (Builder $q) => $q->whereHas('sale', fn (Builder $s) => $this->scopeSales($s, $establishmentId)))
-                    ->sum('amount')),
+                'income' => $income($start, $end),
+                // Comparación con el periodo anterior (mismo número de días).
+                'previous' => [
+                    'from' => $previousStart->toDateString(),
+                    'to' => $previousEnd->toDateString(),
+                    'range' => $this->salesTotal($establishmentId, $previousStart, $previousEnd),
+                    'income' => $income($previousStart, $previousEnd),
+                ],
                 'receivable' => $this->money($this->sales($establishmentId)->where('balance', '>', 0)->where('status', '!=', SaleStatus::Voided->value)->sum('balance')),
                 'documents' => $this->documentCounts($establishmentId, $start, $end),
             ],
             'daily' => $this->daily($establishmentId, $to),
+            // Mismo número de días, inmediatamente antes (para superponer).
+            'dailyPrevious' => $this->daily($establishmentId, $to->subDays(max(7, $this->preferences->integer('dashboard_daily_days')))),
             'byMethod' => $this->byMethod($establishmentId, $start, $end),
             'byEstablishment' => $establishmentId === null ? $this->byEstablishment($start, $end) : [],
             'byKind' => $this->byKind($establishmentId, $start, $end),
@@ -149,7 +164,7 @@ class DashboardQueryService
      */
     private function documentCounts(?int $establishmentId, CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $base = fn () => $this->cover(ElectronicDocument::query(), 'edocs_status_cover')->when($establishmentId !== null, fn (Builder $q) => $q->where('establishment_id', $establishmentId));
+        $base = fn () => $this->cover(ElectronicDocument::query(), 'edocs_status_cover')->currentAccount()->when($establishmentId !== null, fn (Builder $q) => $q->where('establishment_id', $establishmentId));
 
         return [
             'accepted_invoices' => $base()->where('document_type', ElectronicDocumentType::Invoice)->where('status', ElectronicStatus::Accepted)->whereBetween('issue_date', [$from->toDateString(), $to->toDateString()])->count(),

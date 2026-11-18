@@ -93,6 +93,7 @@ export default function ProductsIndex({
         },
         {
             id: 'type',
+            meta: { hideBelow: 'lg', label: 'Tipo' },
             header: 'Tipo',
             cell: ({ row }) => (
                 <div className="flex flex-wrap gap-1">
@@ -108,6 +109,7 @@ export default function ProductsIndex({
         },
         {
             accessorKey: 'unit',
+            meta: { hideBelow: 'md', label: 'Unidad' },
             header: 'Unidad',
             cell: ({ row }) => (
                 <span className="font-mono text-xs">{row.original.unit}</span>
@@ -115,6 +117,7 @@ export default function ProductsIndex({
         },
         {
             accessorKey: 'sale_price',
+            meta: { hideBelow: null, label: 'Precio' },
             header: ({ table }) => (
                 <div className="text-right">
                     <DataTableColumnHeader
@@ -130,6 +133,7 @@ export default function ProductsIndex({
         },
         {
             id: 'status',
+            meta: { hideBelow: 'sm', label: 'Estado' },
             header: 'Estado',
             cell: ({ row }) => (
                 <StatusBadge

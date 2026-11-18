@@ -86,7 +86,7 @@ export function ExportsList({
     }
 
     return (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
             <Table>
                 <TableHeader>
                     <TableRow>

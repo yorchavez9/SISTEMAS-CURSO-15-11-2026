@@ -71,7 +71,7 @@ export default function CashRegisters({
                         description="Registra o sincroniza una sucursal: su caja se crea automáticamente."
                     />
                 ) : (
-                    <div className="overflow-hidden rounded-lg border">
+                    <div className="overflow-hidden rounded-xl bg-card shadow-soft">
                         <Table>
                             <TableHeader>
                                 <TableRow>

@@ -587,3 +587,82 @@ A pedido del usuario, Configuración › Empresa permite editar todo lo que acep
 - **Corrección de datos:** B001-334 quedó aceptada. F001-131 y B001-878, emitidas en el simulador, quedaron en «requiere revisión» con su explicación en la bitácora.
 - `php artisan dev` también levanta `schedule:work` (antes no corría el programador, así que los pendientes nunca se consultaban).
 - 4 pruebas nuevas (`RealtimeIssueTest`): 303/303.
+
+## Administrador: vender en todas las sucursales (16/11/2026)
+
+- **Causa:** el Administrador tenía los 41 permisos, pero no podía cobrar. Estaba asignado solo a las sucursales 0000 y 0001, las cajas de ambas tenían el turno abierto de otro usuario (cajero y supervisor) y una caja admite un solo turno a la vez. Sin turno, el POS no cobra (`sales_require_cash_session`).
+- **Permiso nuevo `sales.all_branches`** («Vender y abrir caja en todas las sucursales»): quien lo tiene no queda limitado por su asignación de sucursales (`EstablishmentAccess`). El Administrador lo recibe automáticamente (tiene todo el catálogo) y se puede dar a otros roles desde Administración › Roles.
+- **Datos:** roles sincronizados (`PermissionSeeder`) y caja «Caja Administración» creada en la sucursal 0000.
+- La emisión en tiempo real funcionaba: B001-334, FC90-2, B001-335 y F001-996 aceptados.
+- 2 pruebas nuevas: 305/305.
+
+## POS: el PDF del comprobante al instante (16/11/2026)
+
+- **Al confirmar la venta** se muestra el PDF del comprobante en lugar del resumen. El resultado ya trae el comprobante emitido en tiempo real (`DocumentStatusPresenter`).
+- **Barra flotante:**
+  - tamaño (A4, A5, Ticket 80 mm, Ticket 58 mm; el predeterminado sale de la configuración);
+  - Imprimir;
+  - descargar PDF, XML y CDR (este último se habilita cuando SUNAT responde).
+- **Aviso de estado** arriba: aceptado (verde), pendiente (ámbar, «puedes entregar el comprobante») o rechazado (rojo, con el mensaje de SUNAT). Mientras SUNAT no responde, se consulta `GET /comprobantes/{id}/estado` cada 3 s (máximo unos 2 min). Ese endpoint pregunta a la API como mucho una vez por intervalo.
+- **PDF en línea:** `archivos/pdf_{formato}?inline=1` con `X-Frame-Options: SAMEORIGIN` y `frame-ancestors 'self'`: solo este sitio puede incrustarlo. La descarga normal sigue sin poder incrustarse (`DENY`). `SecurityHeaders` respeta la cabecera si la respuesta ya la define.
+- La nota de venta (sin comprobante electrónico) mantiene el resumen anterior.
+- **Corrección:** `consultar-cdr` (último recurso para el CDR) ya no se intenta en comprobantes que SUNAT nunca respondió.
+- **Verificado con la cuenta real:** B001-335 aceptado; PDF en ticket de 80 mm y A4 en línea.
+- 4 pruebas nuevas: 309/309.
+- **Revisión visual pendiente** (sin navegador disponible).
+
+## Envío a SUNAT elegido al cobrar (16/11/2026)
+
+- **Diálogo de cobro del POS:** sección «Envío a SUNAT», como la colección.
+  - Boletas: **Envío individual** (automático), **Resumen diario** (`solo_registro: true`) o **Envío manual** (`enviar_automatico: false`).
+  - Facturas: **Envío directo** (automático) o **Envío manual**.
+- **Por defecto** se propone el modo de la empresa (automático, salvo que se configure otro). El resumen diario solo se acepta en boletas.
+- **Un comprobante manual o en resumen** queda registrado en la API, con PDF y XML, listo para enviar. La vista previa muestra «Envío manual pendiente» o «En resumen diario», con la indicación de cómo se envía, y no consulta a SUNAT mientras espera.
+- **Configurable:** «Elegir el envío a SUNAT al cobrar (POS)» (Preferencias › Facturación electrónica). Si está desactivado, se usa siempre el modo de la empresa.
+- 6 pruebas nuevas: 315/315.
+
+## Comprobantes: menú de acciones por fila (16/11/2026)
+
+- **Columna «Acciones»** en el listado: menú con íconos, agrupado por secciones.
+  - **Ver detalle.**
+  - **Archivos:** PDF (submenú con A4, A5 y tickets de 80 y 58 mm), XML y CDR.
+  - **SUNAT:** Enviar a SUNAT (manual pendiente), Emitir/reintentar, Consultar estado, Verificar en SUNAT, Recuperar CDR de SUNAT, Liberar para reenviar.
+  - **Documentos:** Nota de crédito, Nota de débito, Corregir y reenviar, Registrar devolución de dinero.
+  - **Anular:** comunicación de baja (facturas) o resumen de anulación (boletas). Abre el detalle con el diálogo de anulación ya abierto (`#anular`). También «Eliminar boleta», con confirmación.
+- **Solo aparece lo que corresponde** al tipo, el estado y los permisos. Las reglas están en un único método (`ElectronicDocumentController::abilities`), compartido con el detalle.
+- **Etiqueta «Envío manual» o «Resumen diario»** junto al estado de los comprobantes que esperan envío.
+- 1 prueba nueva: 316/316.
+
+## Rediseño visual del frontend (16/11/2026)
+
+- **Sistema de diseño** (`resources/css/app.css`, un solo lugar):
+  - primario **#3F37C9** (`oklch(0.452 0.215 275.8)`, 8,1:1 con texto blanco), el mismo en modo claro y oscuro (texto de botones siempre blanco);
+  - neutros con un leve matiz índigo;
+  - fondo general apenas gris, para que las tarjetas blancas se separen solo con sombra;
+  - sombras suaves como tokens (`shadow-soft`, `shadow-soft-md`);
+  - paleta de gráficos validada con el validador de dataviz (contraste ≥ 3:1 y separación para daltonismo) en claro y oscuro.
+- **Componentes base (shadcn/ui):**
+  - campos, select, área de texto, casillas, radios, interruptor y toggle sin sombra (ni en *hover*), con borde sutil y fondo de tarjeta; el foco accesible se mantiene;
+  - botones planos;
+  - tarjetas sin borde, con sombra suave (en oscuro, un realce de 4 %);
+  - separadores de tabla tenues;
+  - cabecera sin línea divisoria.
+- **Contenedores en las páginas:** 37 reemplazos de `rounded-lg border` por tarjetas sin borde o fondos tintados. Los estados vacíos ahora son una tarjeta con el ícono en el color primario.
+- **Barras de desplazamiento:** finas y discretas en todo el sitio (Chrome, Edge y Firefox); invisibles en la barra lateral (utilidad `no-scrollbar`).
+- **Tablas responsive** (`DataTable`, todos los listados):
+  - columnas con prioridad (`meta.hideBelow`, o automática por posición);
+  - botón **+/−** que despliega las columnas ocultas de la fila;
+  - prioridades explícitas en comprobantes, ventas, productos y clientes;
+  - nunca desbordan su contenedor.
+- **Panel:**
+  - indicadores con variación frente al periodo anterior (mismo número de días) y flecha de tendencia: ventas, ingresos, ticket promedio y por cobrar; además, hoy, semana y mes;
+  - ventas por día con el periodo anterior superpuesto en línea punteada;
+  - donas por tipo de comprobante, medio de pago y estado en SUNAT, con leyenda, montos y porcentajes (más de 5 categorías se agrupan en «Otros»);
+  - actualización automática cada 60 s;
+  - todo con datos reales: el backend agrega `previous` y `dailyPrevious`.
+- **Vista del PDF en el celular:** los botones flotantes pasan abajo de la hoja.
+- **Verificación:** 316/316 pruebas, PHPStan, lint, tipos y compilación; las 43 pantallas responden. **Revisión visual pendiente** (sin navegador disponible).
+- **Selector de fecha único** (`components/shared/date-picker.tsx`): calendario de shadcn en un popover, en español, con formato dd/mm/aaaa, selectores de mes y año, botón «Hoy» y respeto de los límites mín./máx. Los filtros opcionales también tienen «Limpiar». Reemplaza los 18 `<Input type="date">` de 10 pantallas; entrega 'YYYY-MM-DD', así que el backend no cambió.
+- **Imagen de producto opcional desde la creación:** el formulario de nuevo producto permite elegir una imagen (JPG, PNG o WebP de hasta 2 MB, con vista previa y opción de quitarla). Si se elige, queda como principal; si no, el producto se crea igual. Al editar se siguen gestionando hasta 6 imágenes. La búsqueda del POS devuelve la imagen principal, y el POS la muestra en los resultados y en el carrito (`ProductThumb`, con ícono neutro si no hay imagen).
+- **URL base de la API libre por empresa:** el selector fijo pasó a ser un campo de texto con sugerencias. Se acepta cualquier URL HTTPS pública. Se rechazan, con un mensaje claro: la red interna (localhost, IPs privadas o reservadas, metadatos de la nube, hosts cuyo DNS resuelve a IPs privadas), las URL sin HTTPS, con usuario y clave o con parámetros, y los hosts que no existen. `SUNAT_API_ALLOWED_HOSTS` quedó vacío por defecto; con valor, restringe a esos hosts (endurecimiento opcional). El cliente de la API ya no sigue redirecciones, así que las credenciales no pueden desviarse a otro host.
+- **Comprobantes por cuenta de la API** (17/11/2026): cada comprobante guarda el servidor de la API en que se emitió (`api_host`, columna nueva rellenada con la bitácora de cambios de credenciales). El listado y los conteos del panel muestran solo los de la cuenta conectada; al volver a conectar una cuenta anterior, sus comprobantes reaparecen. Cualquier consulta o acción en la API sobre un comprobante de otra cuenta se bloquea con un mensaje, y el seguimiento automático lo deja de consultar, porque su `api_id` no existe en el servidor nuevo. Prueba: `ApiAccountScopeTest`.

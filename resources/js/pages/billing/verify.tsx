@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/dates';
 import billing from '@/routes/billing';
+import { DatePicker } from '@/components/shared/date-picker';
 
 type HistoryRow = {
     id: number;
@@ -187,15 +188,11 @@ export default function VerifyPage({
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="v-date">Fecha de emisión</Label>
-                                <Input
+                                <DatePicker
                                     id="v-date"
-                                    type="date"
                                     value={form.data.issue_date}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'issue_date',
-                                            e.target.value,
-                                        )
+                                    onChange={(value) =>
+                                        form.setData('issue_date', value)
                                     }
                                 />
                                 <InputError message={errors.issue_date} />
@@ -253,7 +250,7 @@ export default function VerifyPage({
                     </Alert>
                 )}
 
-                <div className="overflow-x-auto rounded-lg border">
+                <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                     <Table>
                         <TableHeader>
                             <TableRow>

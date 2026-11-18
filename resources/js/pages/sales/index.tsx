@@ -12,7 +12,6 @@ import { DataTable, visitList } from '@/components/tables/data-table';
 import { DataTableColumnHeader } from '@/components/tables/data-table-column-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -23,6 +22,7 @@ import {
 import { formatDateTime } from '@/lib/dates';
 import sales from '@/routes/sales';
 import type { ListQuery, Paginated, SaleRow } from '@/types';
+import { DatePicker } from '@/components/shared/date-picker';
 
 const ONLY = ['sales', 'query'];
 const ALL = 'todos';
@@ -65,6 +65,7 @@ export default function SalesIndex({
         },
         {
             id: 'document',
+            meta: { hideBelow: 'md', label: 'Comprobante' },
             header: 'Comprobante',
             cell: ({ row }) => (
                 <div className="flex flex-wrap items-center gap-2">
@@ -81,6 +82,7 @@ export default function SalesIndex({
         },
         {
             id: 'customer',
+            meta: { hideBelow: 'lg', label: 'Cliente' },
             header: 'Cliente',
             cell: ({ row }) => (
                 <div className="min-w-0">
@@ -93,9 +95,14 @@ export default function SalesIndex({
                 </div>
             ),
         },
-        { accessorKey: 'seller', header: 'Vendedor' },
+        {
+            accessorKey: 'seller',
+            header: 'Vendedor',
+            meta: { hideBelow: 'xl' },
+        },
         {
             accessorKey: 'total',
+            meta: { hideBelow: 'sm', label: 'Total' },
             header: ({ table }) => (
                 <DataTableColumnHeader
                     table={table}
@@ -121,6 +128,7 @@ export default function SalesIndex({
         },
         {
             id: 'status',
+            meta: { hideBelow: null, label: 'Estado' },
             header: 'Estado',
             cell: ({ row }) => (
                 <SaleStatusBadge
@@ -234,24 +242,24 @@ export default function SalesIndex({
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
-                            <Input
-                                type="date"
+                            <DatePicker
+                                clearable
                                 aria-label="Desde"
                                 className="w-40"
                                 value={String(query.from ?? '')}
-                                onChange={(e) =>
+                                onChange={(value) =>
                                     filter({
-                                        from: e.target.value || undefined,
+                                        from: value || undefined,
                                     })
                                 }
                             />
-                            <Input
-                                type="date"
+                            <DatePicker
+                                clearable
                                 aria-label="Hasta"
                                 className="w-40"
                                 value={String(query.to ?? '')}
-                                onChange={(e) =>
-                                    filter({ to: e.target.value || undefined })
+                                onChange={(value) =>
+                                    filter({ to: value || undefined })
                                 }
                             />
                         </>

@@ -155,7 +155,7 @@ export default function CashSessionShow({
                 )}
 
                 <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-                    <div className="overflow-x-auto rounded-lg border">
+                    <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                         <Table>
                             <TableHeader>
                                 <TableRow>

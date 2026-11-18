@@ -8,6 +8,7 @@ import { formatQuantity } from '@/lib/quantity';
 import { cn } from '@/lib/utils';
 import catalog from '@/routes/catalog';
 import type { PosProduct } from '@/types';
+import { ProductThumb } from '@/components/shared/product-thumb';
 
 /**
  * Búsqueda de productos del POS: código, nombre o código de barras. Enter
@@ -129,6 +130,7 @@ export const PosProductSearch = forwardRef<
                                     index === active && 'bg-accent',
                                 )}
                             >
+                                <ProductThumb src={product.image} />
                                 <div className="min-w-0 flex-1">
                                     <div className="truncate font-medium">
                                         {product.name}

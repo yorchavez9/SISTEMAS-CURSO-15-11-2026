@@ -31,6 +31,7 @@ final class PermissionCatalog
                     'sales.discount.override' => 'Aplicar descuentos sobre el límite',
                     'sales.void' => 'Anular ventas',
                     'sales.collect' => 'Registrar cobros',
+                    'sales.all_branches' => 'Vender y abrir caja en todas las sucursales',
                 ],
             ],
             'billing' => [

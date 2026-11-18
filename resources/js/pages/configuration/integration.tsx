@@ -30,13 +30,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
     Table,
     TableBody,
     TableCell,
@@ -145,28 +138,57 @@ export default function IntegrationPage({
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="base_url">API</Label>
-                                <Select
+                                <Label htmlFor="base_url">
+                                    URL base de la API
+                                </Label>
+                                <Input
+                                    id="base_url"
+                                    type="url"
+                                    inputMode="url"
+                                    autoComplete="off"
+                                    spellCheck={false}
+                                    list="base-url-suggestions"
+                                    placeholder="https://api.ejemplo.com/api/v1"
                                     value={form.data.base_url}
-                                    onValueChange={(value) =>
-                                        form.setData('base_url', value)
+                                    onChange={(e) =>
+                                        form.setData('base_url', e.target.value)
                                     }
                                     disabled={!canManage}
-                                >
-                                    <SelectTrigger id="base_url">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {baseUrls.map((option) => (
-                                            <SelectItem
-                                                key={option.value}
-                                                value={option.value}
-                                            >
-                                                {option.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                    aria-invalid={!!form.errors.base_url}
+                                    className="font-mono text-sm"
+                                />
+                                <datalist id="base-url-suggestions">
+                                    {baseUrls.map((option) => (
+                                        <option
+                                            key={option.value}
+                                            value={option.value}
+                                        >
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </datalist>
+                                <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                                    <span>
+                                        Escribe la URL de tu proveedor (solo
+                                        HTTPS). Sugerencias:
+                                    </span>
+                                    {baseUrls.map((option) => (
+                                        <button
+                                            key={option.value}
+                                            type="button"
+                                            disabled={!canManage}
+                                            onClick={() =>
+                                                form.setData(
+                                                    'base_url',
+                                                    option.value,
+                                                )
+                                            }
+                                            className="rounded-full bg-muted px-2 py-0.5 hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+                                        >
+                                            {option.label}
+                                        </button>
+                                    ))}
+                                </div>
                                 <InputError message={form.errors.base_url} />
                             </div>
                             <div className="grid gap-2">

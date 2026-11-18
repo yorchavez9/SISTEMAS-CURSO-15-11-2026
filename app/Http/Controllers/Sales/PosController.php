@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Sales;
 
+use App\Domain\Billing\Enums\ElectronicDocumentType;
+use App\Domain\Billing\Services\ElectronicDocumentFactory;
 use App\Domain\Cash\Services\CashSessionService;
 use App\Domain\Catalog\Models\PriceList;
 use App\Domain\Company\Models\Establishment;
@@ -16,6 +18,7 @@ use App\Domain\Sales\Models\Payment;
 use App\Domain\Sales\Models\PaymentMethod;
 use App\Domain\Sales\Services\PaymentMethodService;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\DocumentStatusPresenter;
 use App\Http\Requests\Sales\StoreSaleRequest;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -61,6 +64,12 @@ class PosController extends Controller
                 'max_installments' => $preferences->integer('sales_max_installments'),
                 'installment_interval_days' => $preferences->integer('sales_installment_interval_days'),
                 'quick_cash_amounts' => $preferences->list('sales_quick_cash_amounts'),
+                // Envío a SUNAT al cobrar: se propone el de la empresa.
+                'send_mode_choice' => $preferences->boolean('billing_enabled') && $preferences->boolean('billing_pos_send_mode_choice'),
+                'default_send_mode' => [
+                    'factura' => ElectronicDocumentFactory::defaultSendMode(ElectronicDocumentType::Invoice, $settings),
+                    'boleta' => ElectronicDocumentFactory::defaultSendMode(ElectronicDocumentType::Receipt, $settings),
+                ],
             ],
             // Comprobantes habilitados por la empresa; el Nuevo RUS nunca emite facturas.
             'documentKinds' => array_values(array_filter(
@@ -117,6 +126,11 @@ class PosController extends Controller
             'balance' => $sale->balance,
             'change' => (string) $change,
             'idempotency_key' => $sale->idempotency_key,
+            // Con la emisión en tiempo real, aquí ya está emitido (y casi
+            // siempre aceptado): la vista previa muestra el PDF al instante.
+            'document' => ($document = $sale->electronicDocument()->first()) !== null
+                ? DocumentStatusPresenter::make($document)
+                : null,
         ]);
 
         return to_route('sales.pos');

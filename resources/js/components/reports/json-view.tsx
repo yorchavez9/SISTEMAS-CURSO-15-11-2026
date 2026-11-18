@@ -53,7 +53,7 @@ function ObjectTable({ rows }: { rows: { [key: string]: Json }[] }) {
 
     return (
         <div className="space-y-2">
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                 <Table>
                     <TableHeader>
                         <TableRow>

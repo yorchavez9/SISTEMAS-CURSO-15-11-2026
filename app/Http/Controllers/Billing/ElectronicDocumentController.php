@@ -23,13 +23,16 @@ use App\Domain\Sales\Models\PaymentMethod;
 use App\Domain\Sales\Models\Sale;
 use App\Domain\Sales\Services\PaymentMethodService;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\DocumentStatusPresenter;
 use App\Http\Support\ListQuery;
 use App\Models\User;
 use App\Support\Dates;
 use App\Support\FastListing;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -45,13 +48,18 @@ class ElectronicDocumentController extends Controller
     public function __construct(
         private readonly ElectronicDocumentService $service,
         private readonly FileRecoveryService $recovery,
+        private readonly Preferences $preferences,
     ) {}
 
     public function index(Request $request): Response
     {
         $query = ListQuery::from($request, ['issue_date', 'total', 'number'], 'issue_date', 'desc', ['status', 'type', 'from', 'to']);
+        /** @var User $user */
+        $user = $request->user();
 
         $documents = ElectronicDocument::query()
+            // Solo los de la cuenta de la API conectada.
+            ->currentAccount()
             ->when(ElectronicStatus::tryFrom((string) ($query->filters['status'] ?? '')), fn (Builder $q, ElectronicStatus $s) => $q->where('status', $s))
             ->when(($query->filters['status'] ?? null) === 'con_problemas', fn (Builder $q) => $q->whereIn('status', [
                 ElectronicStatus::ValidationError, ElectronicStatus::Rejected, ElectronicStatus::Uncertain, ElectronicStatus::NeedsReview,
@@ -87,6 +95,13 @@ class ElectronicDocumentController extends Controller
             ->withQueryString()
             ->through(fn (ElectronicDocument $d) => [
                 'id' => $d->id,
+                'can' => $this->abilities($d, $user),
+                'send_mode' => $d->send_mode,
+                'files' => [
+                    'pdf' => $d->api_id !== null,
+                    'xml' => $d->api_id !== null,
+                    'cdr' => $d->api_id !== null && in_array($d->status, [ElectronicStatus::Accepted, ElectronicStatus::Rejected], true),
+                ],
                 'type' => $d->document_type->value,
                 'type_label' => $d->document_type->label(),
                 'number' => $d->fullNumber(),
@@ -102,6 +117,7 @@ class ElectronicDocumentController extends Controller
 
         return Inertia::render('billing/index', [
             'documents' => $documents,
+            'pdfFormats' => PreferenceCatalog::definitions()['default_pdf_format']['options'] ?? [],
             'query' => $query->toArray(),
             'statuses' => ElectronicStatus::options(),
         ]);
@@ -221,27 +237,7 @@ class ElectronicDocumentController extends Controller
                 array_keys(PreferenceCatalog::definitions()['default_pdf_format']['options'] ?? []),
                 array_values(PreferenceCatalog::definitions()['default_pdf_format']['options'] ?? []),
             ),
-            'can' => [
-                'issue' => $user->can('billing.issue') && $model->status->canIssue(),
-                'refresh' => $model->api_id !== null && $model->status !== ElectronicStatus::Voided,
-                'send' => $user->can('billing.issue') && $model->status === ElectronicStatus::Registered && $model->sunat_status === 'pendiente' && $model->send_mode === 'manual',
-                'release' => $user->can('billing.retry') && in_array($model->status, [ElectronicStatus::Uncertain, ElectronicStatus::NeedsReview], true) && $model->api_id === null,
-                'download' => $model->api_id !== null,
-                'credit_note' => $user->can('billing.credit_note') && $model->status === ElectronicStatus::Accepted && $model->document_type->acceptsNotes(),
-                'debit_note' => $user->can('billing.debit_note') && $model->status === ElectronicStatus::Accepted && $model->document_type->acceptsNotes(),
-                'refund' => $user->can('sales.collect') && $model->refund_status === 'pendiente',
-                'correct' => $user->can('billing.correct')
-                    && $model->document_type !== ElectronicDocumentType::DispatchGuide
-                    && (($model->status === ElectronicStatus::Rejected && $model->api_id !== null)
-                        || ($model->status === ElectronicStatus::ValidationError && $model->api_id === null)),
-                'verify' => $model->number !== null && $model->document_type !== ElectronicDocumentType::DispatchGuide,
-                'recover_cdr' => $user->can('billing.retry') && $model->number !== null && $model->document_type !== ElectronicDocumentType::DispatchGuide,
-                'delete_receipt' => $user->can('billing.void')
-                    && $model->document_type === ElectronicDocumentType::Receipt
-                    && $model->api_id !== null
-                    && ($model->status === ElectronicStatus::Rejected
-                        || ($model->status === ElectronicStatus::Registered && $model->sunat_status === 'pendiente')),
-            ],
+            'can' => $this->abilities($model, $user),
             'lastVerification' => ($v = CpeVerification::query()->where('electronic_document_id', $model->id)->latest('id')->first()) === null ? null : [
                 'status_label' => CpeVerification::statusLabel($v->status),
                 'status' => $v->status,
@@ -300,7 +296,7 @@ class ElectronicDocumentController extends Controller
      * Descarga un archivo guardado o, si es un PDF en otro formato, lo trae
      * de la API y lo guarda (bajo demanda).
      */
-    public function download(Request $request, int $document, string $kind): StreamedResponse|RedirectResponse
+    public function download(Request $request, int $document, string $kind): StreamedResponse|RedirectResponse|\Illuminate\Http\Response
     {
         $model = ElectronicDocument::query()->findOrFail($document);
         $formats = array_keys(PreferenceCatalog::definitions()['default_pdf_format']['options'] ?? []);
@@ -312,6 +308,22 @@ class ElectronicDocumentController extends Controller
         $user = $request->user();
         $file = $this->recovery->recoverKind($model, $kind, $user);
 
+        // Vista previa (POS): el archivo se muestra dentro de la página, solo
+        // desde este mismo sitio.
+        if ($request->boolean('inline')) {
+            if ($file === null) {
+                return response('El archivo aún no está disponible. Inténtalo en unos segundos.', 404)
+                    ->header('Content-Type', 'text/plain; charset=utf-8');
+            }
+
+            return Storage::disk($file->disk)->response($file->path, basename($file->path), array_filter([
+                'Content-Type' => $file->mime,
+                'X-Frame-Options' => 'SAMEORIGIN',
+                'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'self'",
+                'Cache-Control' => 'private, max-age=0',
+            ]));
+        }
+
         if ($file === null) {
             $this->toast('La API no entregó el archivo. Revisa la bitácora del comprobante.', 'error');
 
@@ -319,6 +331,22 @@ class ElectronicDocumentController extends Controller
         }
 
         return Storage::disk($file->disk)->download($file->path, basename($file->path), array_filter(['Content-Type' => $file->mime]));
+    }
+
+    /**
+     * Estado del comprobante para la vista previa del POS. Si SUNAT aún no
+     * respondió, consulta a la API (como máximo una vez cada pocos segundos).
+     */
+    public function status(int $document): JsonResponse
+    {
+        $model = ElectronicDocument::query()->findOrFail($document);
+
+        if ($model->status === ElectronicStatus::Registered && $model->api_id !== null
+            && Cache::add("documento:{$model->id}:consulta", true, max(1, $this->preferences->integer('billing_realtime_poll_seconds')))) {
+            $this->service->refresh($model);
+        }
+
+        return response()->json(DocumentStatusPresenter::make($model->fresh() ?? $model));
     }
 
     /**
@@ -342,5 +370,39 @@ class ElectronicDocumentController extends Controller
     {
         /** @var User */
         return $request->user();
+    }
+
+    /**
+     * Acciones disponibles para un comprobante (detalle y menú del listado).
+     *
+     * @return array<string, bool>
+     */
+    private function abilities(ElectronicDocument $model, User $user): array
+    {
+        return [
+            'issue' => $user->can('billing.issue') && $model->status->canIssue(),
+            'refresh' => $model->api_id !== null && $model->status !== ElectronicStatus::Voided,
+            'send' => $user->can('billing.issue') && $model->status === ElectronicStatus::Registered && $model->sunat_status === 'pendiente' && $model->send_mode === 'manual',
+            'release' => $user->can('billing.retry') && in_array($model->status, [ElectronicStatus::Uncertain, ElectronicStatus::NeedsReview], true) && $model->api_id === null,
+            'download' => $model->api_id !== null,
+            'credit_note' => $user->can('billing.credit_note') && $model->status === ElectronicStatus::Accepted && $model->document_type->acceptsNotes(),
+            'debit_note' => $user->can('billing.debit_note') && $model->status === ElectronicStatus::Accepted && $model->document_type->acceptsNotes(),
+            'refund' => $user->can('sales.collect') && $model->refund_status === 'pendiente',
+            'correct' => $user->can('billing.correct')
+                && $model->document_type !== ElectronicDocumentType::DispatchGuide
+                && (($model->status === ElectronicStatus::Rejected && $model->api_id !== null)
+                    || ($model->status === ElectronicStatus::ValidationError && $model->api_id === null)),
+            'verify' => $model->number !== null && $model->document_type !== ElectronicDocumentType::DispatchGuide,
+            'recover_cdr' => $user->can('billing.retry') && $model->number !== null && $model->document_type !== ElectronicDocumentType::DispatchGuide,
+            'delete_receipt' => $user->can('billing.void')
+                && $model->document_type === ElectronicDocumentType::Receipt
+                && $model->api_id !== null
+                && ($model->status === ElectronicStatus::Rejected
+                    || ($model->status === ElectronicStatus::Registered && $model->sunat_status === 'pendiente')),
+            // Anular (baja o resumen): si procede y por qué vía lo decide el
+            // plan de anulación en el detalle.
+            'void' => $user->can('billing.void') && $model->status === ElectronicStatus::Accepted
+                && $model->document_type !== ElectronicDocumentType::DispatchGuide,
+        ];
     }
 }

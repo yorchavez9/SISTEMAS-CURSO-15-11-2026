@@ -5,11 +5,13 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Search } from 'lucide-react';
+import type { Column } from '@tanstack/react-table';
+import { Minus, Plus, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/components/shared/empty-state';
 import { DataTablePagination } from '@/components/tables/data-table-pagination';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
     Table,
@@ -19,7 +21,47 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import type { ListQuery, Paginated } from '@/types/pagination';
+
+type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
+
+const ORDER: Breakpoint[] = ['sm', 'md', 'lg', 'xl'];
+/** Celda visible solo desde el punto de quiebre (literal, para Tailwind). */
+const SHOW_FROM: Record<Breakpoint, string> = {
+    sm: 'hidden sm:table-cell',
+    md: 'hidden md:table-cell',
+    lg: 'hidden lg:table-cell',
+    xl: 'hidden xl:table-cell',
+};
+/** Visible solo por debajo del punto de quiebre (el «+» y su detalle). */
+const HIDE_FROM: Record<Breakpoint, string> = {
+    sm: 'sm:hidden',
+    md: 'md:hidden',
+    lg: 'lg:hidden',
+    xl: 'xl:hidden',
+};
+
+/**
+ * Prioridad de una columna: la definida en `meta.hideBelow`; si no, por
+ * posición (las dos primeras y «acciones» siempre visibles).
+ */
+function hideBelowOf<TData>(
+    column: Column<TData, unknown>,
+    index: number,
+): Breakpoint | null {
+    const meta = column.columnDef.meta;
+
+    if (meta && 'hideBelow' in meta) {
+        return meta.hideBelow ?? null;
+    }
+
+    if (column.id === 'actions' || index < 2) {
+        return null;
+    }
+
+    return index === 2 ? 'sm' : index === 3 ? 'md' : 'lg';
+}
 
 /**
  * Navega el listado actual cambiando parámetros de la query string
@@ -122,6 +164,33 @@ export function DataTable<TData>({
         },
     });
 
+    // Columnas que se ocultan en pantallas angostas y pasan a la fila «+».
+    const columnsList = table.getAllLeafColumns();
+    const hideBelow = new Map(
+        columnsList.map((column, index) => [
+            column.id,
+            hideBelowOf(column, index),
+        ]),
+    );
+    const hiddenSome = [...hideBelow.values()].filter(
+        (bp): bp is Breakpoint => bp !== null,
+    );
+    const widest =
+        hiddenSome.length > 0
+            ? ORDER[Math.max(...hiddenSome.map((bp) => ORDER.indexOf(bp)))]
+            : null;
+    const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+    const cellClass = (columnId: string) => {
+        const bp = hideBelow.get(columnId);
+
+        return bp ? SHOW_FROM[bp] : undefined;
+    };
+    const labelOf = (column: Column<TData, unknown>) =>
+        column.columnDef.meta?.label ??
+        (typeof column.columnDef.header === 'string'
+            ? column.columnDef.header
+            : null);
+
     return (
         <div className="space-y-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -150,13 +219,30 @@ export function DataTable<TData>({
             {paginator.data.length === 0 ? (
                 <EmptyState title={emptyTitle} description={emptyDescription} />
             ) : (
-                <div className="overflow-hidden rounded-lg border">
+                <div className="overflow-x-auto rounded-xl bg-card shadow-soft">
                     <Table>
                         <TableHeader>
                             {table.getHeaderGroups().map((headerGroup) => (
                                 <TableRow key={headerGroup.id}>
+                                    {widest && (
+                                        <TableHead
+                                            className={cn(
+                                                'w-10 px-2',
+                                                HIDE_FROM[widest],
+                                            )}
+                                        >
+                                            <span className="sr-only">
+                                                Más datos
+                                            </span>
+                                        </TableHead>
+                                    )}
                                     {headerGroup.headers.map((header) => (
-                                        <TableHead key={header.id}>
+                                        <TableHead
+                                            key={header.id}
+                                            className={cellClass(
+                                                header.column.id,
+                                            )}
+                                        >
                                             {header.isPlaceholder
                                                 ? null
                                                 : flexRender(
@@ -170,18 +256,165 @@ export function DataTable<TData>({
                             ))}
                         </TableHeader>
                         <TableBody>
-                            {table.getRowModel().rows.map((row) => (
-                                <TableRow key={row.id}>
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id}>
-                                            {flexRender(
-                                                cell.column.columnDef.cell,
-                                                cell.getContext(),
+                            {table.getRowModel().rows.map((row) => {
+                                const open = expanded[row.id] === true;
+                                const hiddenCells = row
+                                    .getVisibleCells()
+                                    .filter(
+                                        (cell) =>
+                                            hideBelow.get(cell.column.id) !=
+                                            null,
+                                    );
+
+                                return (
+                                    <Fragment key={row.id}>
+                                        <TableRow
+                                            data-state={
+                                                open ? 'selected' : undefined
+                                            }
+                                        >
+                                            {widest && (
+                                                <TableCell
+                                                    className={cn(
+                                                        'w-10 px-2',
+                                                        HIDE_FROM[widest],
+                                                    )}
+                                                >
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="size-6 rounded-full text-primary hover:bg-primary/10 hover:text-primary"
+                                                        aria-expanded={open}
+                                                        aria-label={
+                                                            open
+                                                                ? 'Ocultar datos'
+                                                                : 'Ver más datos'
+                                                        }
+                                                        onClick={() =>
+                                                            setExpanded(
+                                                                (current) => ({
+                                                                    ...current,
+                                                                    [row.id]:
+                                                                        !open,
+                                                                }),
+                                                            )
+                                                        }
+                                                    >
+                                                        {open ? (
+                                                            <Minus />
+                                                        ) : (
+                                                            <Plus />
+                                                        )}
+                                                    </Button>
+                                                </TableCell>
                                             )}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))}
+                                            {row
+                                                .getVisibleCells()
+                                                .map((cell) => (
+                                                    <TableCell
+                                                        key={cell.id}
+                                                        className={cellClass(
+                                                            cell.column.id,
+                                                        )}
+                                                    >
+                                                        {flexRender(
+                                                            cell.column
+                                                                .columnDef.cell,
+                                                            cell.getContext(),
+                                                        )}
+                                                    </TableCell>
+                                                ))}
+                                        </TableRow>
+                                        {widest && open && (
+                                            <TableRow
+                                                className={cn(
+                                                    'bg-muted/30 hover:bg-muted/30',
+                                                    HIDE_FROM[widest],
+                                                )}
+                                            >
+                                                <TableCell
+                                                    colSpan={
+                                                        row.getVisibleCells()
+                                                            .length + 1
+                                                    }
+                                                    className="py-3"
+                                                >
+                                                    <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                                                        {hiddenCells.map(
+                                                            (cell) => {
+                                                                const bp =
+                                                                    hideBelow.get(
+                                                                        cell
+                                                                            .column
+                                                                            .id,
+                                                                    );
+                                                                const label =
+                                                                    labelOf(
+                                                                        cell.column,
+                                                                    );
+                                                                const header =
+                                                                    table
+                                                                        .getFlatHeaders()
+                                                                        .find(
+                                                                            (
+                                                                                h,
+                                                                            ) =>
+                                                                                h
+                                                                                    .column
+                                                                                    .id ===
+                                                                                cell
+                                                                                    .column
+                                                                                    .id,
+                                                                        );
+
+                                                                return (
+                                                                    <div
+                                                                        key={
+                                                                            cell.id
+                                                                        }
+                                                                        className={cn(
+                                                                            'min-w-0 space-y-1',
+                                                                            bp &&
+                                                                                HIDE_FROM[
+                                                                                    bp
+                                                                                ],
+                                                                        )}
+                                                                    >
+                                                                        <dt className="pointer-events-none text-xs font-medium text-muted-foreground">
+                                                                            {label ??
+                                                                                (header
+                                                                                    ? flexRender(
+                                                                                          header
+                                                                                              .column
+                                                                                              .columnDef
+                                                                                              .header,
+                                                                                          header.getContext(),
+                                                                                      )
+                                                                                    : cell
+                                                                                          .column
+                                                                                          .id)}
+                                                                        </dt>
+                                                                        <dd className="min-w-0 text-sm">
+                                                                            {flexRender(
+                                                                                cell
+                                                                                    .column
+                                                                                    .columnDef
+                                                                                    .cell,
+                                                                                cell.getContext(),
+                                                                            )}
+                                                                        </dd>
+                                                                    </div>
+                                                                );
+                                                            },
+                                                        )}
+                                                    </dl>
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </Fragment>
+                                );
+                            })}
                         </TableBody>
                     </Table>
                 </div>

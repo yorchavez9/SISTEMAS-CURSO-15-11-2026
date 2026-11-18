@@ -1,7 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ImagePlus, LoaderCircle, Plus, Star, Trash2, X } from 'lucide-react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SunatCodeCombobox } from '@/components/catalog/sunat-code-combobox';
 import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/shared/page-header';
@@ -51,6 +51,8 @@ type Props = {
 };
 
 type FormData = {
+    /** Imagen opcional al crear (al editar se gestionan aparte). */
+    image: File | null;
     code: string;
     name: string;
     description: string;
@@ -110,7 +112,24 @@ export default function ProductFormPage({
             price_list_id: String(p.price_list_id),
             price: trimDecimals(p.price),
         })),
+        image: null,
     });
+    // Vista previa local de la imagen elegida al crear.
+    const [preview, setPreview] = useState<string | null>(null);
+    useEffect(
+        () => () => {
+            if (preview) {
+                URL.revokeObjectURL(preview);
+            }
+        },
+        [preview],
+    );
+    const pickNewImage = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0] ?? null;
+        form.setData('image', file);
+        setPreview(file ? URL.createObjectURL(file) : null);
+        event.target.value = '';
+    };
     const errors = form.errors as Record<string, string>;
     const taxed =
         form.data.igv_affectation === '10' ||
@@ -776,10 +795,48 @@ export default function ProductFormPage({
                                 <CardTitle>Imágenes</CardTitle>
                                 <CardDescription>
                                     {editing
-                                        ? `Hasta ${maxImages}. La marcada con estrella es la principal.`
-                                        : 'Guarda el producto para agregar imágenes.'}
+                                        ? `Opcional. Hasta ${maxImages}; la marcada con estrella es la principal.`
+                                        : 'Opcional. JPG, PNG o WebP de hasta 2 MB; luego puedes agregar más.'}
                                 </CardDescription>
                             </CardHeader>
+                            {!product && (
+                                <CardContent className="space-y-3">
+                                    {preview ? (
+                                        <div className="relative mx-auto aspect-square w-full max-w-56 overflow-hidden rounded-lg bg-muted">
+                                            <img
+                                                src={preview}
+                                                alt="Vista previa"
+                                                className="size-full object-cover"
+                                            />
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                                size="icon"
+                                                className="absolute top-2 right-2 size-7 rounded-full"
+                                                aria-label="Quitar imagen"
+                                                onClick={() => {
+                                                    form.setData('image', null);
+                                                    setPreview(null);
+                                                }}
+                                            >
+                                                <X />
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <label className="flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg bg-muted/50 text-sm text-muted-foreground transition-colors hover:bg-muted">
+                                            <ImagePlus className="size-6 text-primary" />
+                                            Elegir imagen (opcional)
+                                            <input
+                                                type="file"
+                                                accept="image/jpeg,image/png,image/webp"
+                                                className="sr-only"
+                                                onChange={pickNewImage}
+                                            />
+                                        </label>
+                                    )}
+                                    <InputError message={errors.image} />
+                                </CardContent>
+                            )}
                             {product && (
                                 <CardContent className="space-y-3">
                                     <div className="grid grid-cols-3 gap-2">

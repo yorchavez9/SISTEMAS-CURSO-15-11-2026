@@ -88,6 +88,7 @@ export default function CustomersIndex({
         },
         {
             accessorKey: 'document_number',
+            meta: { hideBelow: null, label: 'Documento' },
             header: ({ table }) => (
                 <DataTableColumnHeader
                     table={table}
@@ -108,6 +109,7 @@ export default function CustomersIndex({
         },
         {
             id: 'contact',
+            meta: { hideBelow: 'md', label: 'Contacto' },
             header: 'Contacto',
             cell: ({ row }) => (
                 <div className="text-sm">
@@ -126,6 +128,7 @@ export default function CustomersIndex({
         },
         {
             id: 'status',
+            meta: { hideBelow: 'sm', label: 'Estado' },
             header: 'Estado',
             cell: ({ row }) =>
                 row.original.is_final_consumer ? (

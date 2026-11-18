@@ -37,6 +37,7 @@ class StoreSaleRequest extends FormRequest
             'price_list_id' => ['nullable', 'integer', Rule::exists('price_lists', 'id')->where('company_id', $companyId)->whereNull('deleted_at')],
             'global_discount' => ['nullable', ...self::MONEY],
             'notes' => ['nullable', 'string', 'max:500'],
+            'send_mode' => ['nullable', Rule::in(['automatico', 'manual', 'resumen'])],
             'items' => ['required', 'array', 'min:1', 'max:300'],
             'items.*.product_id' => ['required', 'integer'],
             'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:9999999', 'decimal:0,4'],
@@ -77,6 +78,7 @@ class StoreSaleRequest extends FormRequest
             'price_list_id' => $this->filled('price_list_id') ? $this->integer('price_list_id') : null,
             'global_discount' => $this->decimal($this->input('global_discount')) ?? '0',
             'notes' => $this->filled('notes') ? $this->string('notes')->trim()->toString() : null,
+            'send_mode' => $this->filled('send_mode') ? $this->string('send_mode')->toString() : null,
             'items' => array_map(fn (array $i) => [
                 'product_id' => (int) $i['product_id'],
                 'quantity' => (string) $this->decimal($i['quantity']),

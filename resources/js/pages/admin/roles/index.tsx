@@ -76,7 +76,7 @@ export default function RolesIndex({ roles, catalog }: Props) {
                     }
                 />
 
-                <div className="overflow-hidden rounded-lg border">
+                <div className="overflow-hidden rounded-xl bg-card shadow-soft">
                     <Table>
                         <TableHeader>
                             <TableRow>

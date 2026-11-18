@@ -50,6 +50,17 @@ class ApiIntegration extends Model
         ];
     }
 
+    /**
+     * Host de la API conectada de la empresa (null sin integración).
+     */
+    public static function hostFor(int $companyId): ?string
+    {
+        $url = self::withoutGlobalScope('company')->where('company_id', $companyId)->value('base_url');
+        $host = is_string($url) ? strtolower((string) parse_url($url, PHP_URL_HOST)) : '';
+
+        return $host !== '' ? $host : null;
+    }
+
     public function credentials(): SunatApiCredentials
     {
         return new SunatApiCredentials($this->base_url, $this->api_key, $this->api_secret);

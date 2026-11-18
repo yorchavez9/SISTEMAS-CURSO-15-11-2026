@@ -51,7 +51,7 @@ export default function ManagePasskeys(props: Props) {
                 description="Administra tus llaves de acceso para iniciar sesión sin contraseña"
             />
 
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="overflow-hidden rounded-xl bg-card shadow-soft">
                 {passkeys.length > 0 ? (
                     passkeys.map((passkey) => (
                         <PasskeyItem

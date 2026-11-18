@@ -26,6 +26,8 @@ export type PosProduct = {
     icbper: boolean;
     tracks_stock: boolean;
     stock: string | null;
+    /** URL de la imagen principal; null si el producto no tiene. */
+    image?: string | null;
 };
 
 export type PosPaymentMethod = {
@@ -45,11 +47,17 @@ export type PosSettings = {
     ivap_rate: string;
     default_document_kind: DocumentKind;
     require_cash_session: boolean;
+    /** El cajero elige el envío a SUNAT al cobrar. */
+    send_mode_choice: boolean;
+    /** Envío propuesto por tipo (el configurado en la empresa). */
+    default_send_mode: { factura: SendMode; boleta: SendMode };
     allow_credit: boolean;
     max_installments: number;
     installment_interval_days: number;
     quick_cash_amounts: string[];
 };
+
+export type SendMode = 'automatico' | 'manual' | 'resumen';
 
 export type SaleFlash = {
     id: number;
@@ -60,6 +68,22 @@ export type SaleFlash = {
     balance: string;
     change: string;
     idempotency_key: string;
+    /** Comprobante electrónico (null en notas de venta o sin facturación). */
+    document: DocumentStatus | null;
+};
+
+export type DocumentStatus = {
+    id: number;
+    number: string | null;
+    type: string;
+    status: string;
+    status_label: string;
+    tone: 'success' | 'warning' | 'danger';
+    final: boolean;
+    message: string | null;
+    files: { pdf: boolean; xml: boolean; cdr: boolean };
+    pdf_formats: Record<string, string>;
+    default_pdf_format: string;
 };
 
 export type SaleRow = {

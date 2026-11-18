@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { AlertTriangle, Truck } from 'lucide-react';
+import { DocumentActionsMenu } from '@/components/billing/document-actions-menu';
+import type { DocumentAbilities } from '@/components/billing/document-actions-menu';
 import { ElectronicStatusBadge } from '@/components/billing/electronic-status-badge';
 import { Can } from '@/components/shared/can';
 import { Money } from '@/components/shared/money';
@@ -9,7 +11,6 @@ import { DataTable, visitList } from '@/components/tables/data-table';
 import { DataTableColumnHeader } from '@/components/tables/data-table-column-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import billing from '@/routes/billing';
 import type { ListQuery, Paginated } from '@/types';
+import { DatePicker } from '@/components/shared/date-picker';
 
 type DocumentRow = {
     id: number;
@@ -33,6 +35,9 @@ type DocumentRow = {
     status_label: string;
     sunat_status: string | null;
     totals_mismatch: boolean;
+    send_mode: string;
+    can: DocumentAbilities;
+    files: { pdf: boolean; xml: boolean; cdr: boolean };
 };
 
 const ONLY = ['documents', 'query'];
@@ -42,10 +47,12 @@ export default function BillingIndex({
     documents,
     query,
     statuses,
+    pdfFormats,
 }: {
     documents: Paginated<DocumentRow>;
     query: ListQuery;
     statuses: { value: string; label: string }[];
+    pdfFormats: Record<string, string>;
 }) {
     const filter = (changes: Record<string, string | undefined>) =>
         visitList(query, { ...changes, page: undefined }, ONLY);
@@ -76,6 +83,7 @@ export default function BillingIndex({
         },
         {
             accessorKey: 'issue_date',
+            meta: { hideBelow: 'md', label: 'Emisión' },
             header: ({ table }) => (
                 <DataTableColumnHeader
                     table={table}
@@ -91,6 +99,7 @@ export default function BillingIndex({
         },
         {
             id: 'customer',
+            meta: { hideBelow: 'lg', label: 'Cliente' },
             header: 'Cliente',
             cell: ({ row }) => (
                 <div className="min-w-0">
@@ -105,6 +114,7 @@ export default function BillingIndex({
         },
         {
             accessorKey: 'total',
+            meta: { hideBelow: 'sm', label: 'Total' },
             header: ({ table }) => (
                 <DataTableColumnHeader
                     table={table}
@@ -130,6 +140,7 @@ export default function BillingIndex({
         },
         {
             id: 'status',
+            meta: { hideBelow: null, label: 'Estado' },
             header: 'Estado',
             cell: ({ row }) => (
                 <div className="flex flex-wrap items-center gap-2">
@@ -142,6 +153,26 @@ export default function BillingIndex({
                             SUNAT: {row.original.sunat_status}
                         </Badge>
                     )}
+                    {row.original.send_mode !== 'automatico' &&
+                        row.original.sunat_status === 'pendiente' && (
+                            <Badge variant="secondary" className="font-normal">
+                                {row.original.send_mode === 'resumen'
+                                    ? 'Resumen diario'
+                                    : 'Envío manual'}
+                            </Badge>
+                        )}
+                </div>
+            ),
+        },
+        {
+            id: 'actions',
+            header: () => <span className="sr-only">Acciones</span>,
+            cell: ({ row }) => (
+                <div className="flex justify-end">
+                    <DocumentActionsMenu
+                        row={row.original}
+                        pdfFormats={pdfFormats}
+                    />
                 </div>
             ),
         },
@@ -237,24 +268,24 @@ export default function BillingIndex({
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <Input
-                                type="date"
+                            <DatePicker
+                                clearable
                                 aria-label="Desde"
                                 className="w-40"
                                 value={String(query.from ?? '')}
-                                onChange={(e) =>
+                                onChange={(value) =>
                                     filter({
-                                        from: e.target.value || undefined,
+                                        from: value || undefined,
                                     })
                                 }
                             />
-                            <Input
-                                type="date"
+                            <DatePicker
+                                clearable
                                 aria-label="Hasta"
                                 className="w-40"
                                 value={String(query.to ?? '')}
-                                onChange={(e) =>
-                                    filter({ to: e.target.value || undefined })
+                                onChange={(value) =>
+                                    filter({ to: value || undefined })
                                 }
                             />
                         </>

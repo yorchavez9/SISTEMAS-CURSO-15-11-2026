@@ -299,7 +299,7 @@ export default function SeriesPage({ series, establishments, types }: Props) {
                         description="Sincroniza las series de la API o crea nuevas (por ejemplo F001 y B001)."
                     />
                 ) : (
-                    <div className="overflow-hidden rounded-lg border">
+                    <div className="overflow-hidden rounded-xl bg-card shadow-soft">
                         <Table>
                             <TableHeader>
                                 <TableRow>

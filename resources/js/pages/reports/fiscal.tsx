@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/select';
 import configuration from '@/routes/configuration';
 import reports from '@/routes/reports';
+import { DatePicker } from '@/components/shared/date-picker';
 
 type CatalogItem = {
     key: string;
@@ -202,15 +203,14 @@ export default function FiscalReports({
                             </div>
                             <div className="grid gap-1.5">
                                 <Label htmlFor="f-from">Desde</Label>
-                                <Input
+                                <DatePicker
                                     id="f-from"
-                                    type="date"
                                     className="w-40"
                                     value={values.desde}
-                                    onChange={(e) =>
+                                    onChange={(value) =>
                                         setValues({
                                             ...values,
-                                            desde: e.target.value,
+                                            desde: value,
                                         })
                                     }
                                 />
@@ -218,15 +218,14 @@ export default function FiscalReports({
                             </div>
                             <div className="grid gap-1.5">
                                 <Label htmlFor="f-to">Hasta</Label>
-                                <Input
+                                <DatePicker
                                     id="f-to"
-                                    type="date"
                                     className="w-40"
                                     value={values.hasta}
-                                    onChange={(e) =>
+                                    onChange={(value) =>
                                         setValues({
                                             ...values,
-                                            hasta: e.target.value,
+                                            hasta: value,
                                         })
                                     }
                                 />

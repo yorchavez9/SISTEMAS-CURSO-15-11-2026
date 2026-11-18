@@ -20,8 +20,10 @@ class SaveIntegrationRequest extends FormRequest
     {
         return [
             'base_url' => ['required', 'string', 'max:255', function (string $attribute, mixed $value, Closure $fail): void {
-                if (! is_string($value) || ! AllowedBaseUrls::isAllowed($value)) {
-                    $fail('La URL de la API no está permitida.');
+                $problem = is_string($value) ? AllowedBaseUrls::problem($value) : 'URL inválida.';
+
+                if ($problem !== null) {
+                    $fail($problem);
                 }
             }],
             'api_key' => ['required', 'string', 'min:4', 'max:255'],

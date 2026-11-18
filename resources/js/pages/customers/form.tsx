@@ -577,7 +577,7 @@ export default function CustomerFormPage({
                                 {form.data.addresses.map((address, index) => (
                                     <div
                                         key={index}
-                                        className="grid gap-2 rounded-md border p-3 sm:grid-cols-[1fr_8rem_auto] sm:items-center"
+                                        className="grid gap-2 rounded-lg bg-muted/40 p-3 sm:grid-cols-[1fr_8rem_auto] sm:items-center"
                                     >
                                         <Input
                                             aria-label="Dirección"
